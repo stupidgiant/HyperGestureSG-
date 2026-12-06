@@ -19,7 +19,7 @@
 -->
 <!-- Translated with DeepL. Native speakers are welcome to review it and contribute. -->
 <resources>
-    <string name="app_name">HyperGesture</string>
+    <string name="app_name">HyperGesture SG</string>
 
     <!-- Shown by the system in the accessibility settings list. -->
     <string name="accessibility_service_description">Распознаёт свайпы от краёв экрана и выполняет действия «Назад», «Домой» и «Недавние». Этот сервис предназначен исключительно для навигации, он не считывает содержимое экрана, не фиксирует нажатия клавиш и не отправляет никаких данных с твоего устройства. Само приложение связывается с GitHub только в том случае, если ты включишь проверку обновлений.</string>

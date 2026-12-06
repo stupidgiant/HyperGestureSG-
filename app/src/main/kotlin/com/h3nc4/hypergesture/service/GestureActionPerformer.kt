@@ -35,6 +35,8 @@ class GestureActionPerformer(private val service: AccessibilityService, scope: C
 
     private val switcher = AppSwitcher(service, scope)
 
+    private val popOut = PopOutLauncher(service)
+
     private val assistantTag: String? by lazy {
         NavigationIntegrationFactory.create(service).assistantAttributionTag
     }
@@ -47,6 +49,9 @@ class GestureActionPerformer(private val service: AccessibilityService, scope: C
             GestureAction.Back -> AccessibilityService.GLOBAL_ACTION_BACK
             GestureAction.Home -> AccessibilityService.GLOBAL_ACTION_HOME
             GestureAction.Recents -> AccessibilityService.GLOBAL_ACTION_RECENTS
+            GestureAction.Screenshot -> AccessibilityService.GLOBAL_ACTION_TAKE_SCREENSHOT
+            GestureAction.SplitScreen -> AccessibilityService.GLOBAL_ACTION_TOGGLE_SPLIT_SCREEN
+            GestureAction.PopOut -> return popOut.popOut()
             // Android exposes no global action for these, so they launch instead.
             GestureAction.PreviousApp -> return switcher.step(toPrevious = true, stream)
             GestureAction.NextApp -> return switcher.step(toPrevious = false, stream)

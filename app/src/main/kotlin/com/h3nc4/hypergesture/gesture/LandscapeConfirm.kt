@@ -104,6 +104,7 @@ class LandscapeConfirm(private val windowMs: Long = ConfirmPill.WINDOW_MS) {
         val GUARDED = setOf(
             GestureAction.Home,
             GestureAction.Recents,
+            GestureAction.SplitScreen,
             GestureAction.PreviousApp,
             GestureAction.NextApp,
         )

@@ -55,6 +55,12 @@ class GestureTracker(
 
         /** A side swipe pulled back inside the trigger, which re-arms if pushed out again. */
         data object Retracted : Arm
+
+        /** A swipe along a side edge, which fires [action] on release. */
+        data class AlongEdge(val action: GestureAction) : Arm
+
+        /** The bottom hold elapsed. Release splits, more upward travel from [anchor] opens Recents. */
+        data class HeldForSplit(val anchor: TouchSample) : Arm
     }
 
     // The DOWN sample, kept after tracking ends so a release can still be explained: the arm
@@ -84,6 +90,9 @@ class GestureTracker(
         } else {
             null
         }
+
+    private val holdMs: Long
+        get() = if (configuration.splitOnHoldEnabled) configuration.splitHoldMs else configuration.recentsHoldMs
 
     private val minimumDistancePx: Float
         get() = density * when (edge) {
@@ -130,17 +139,24 @@ class GestureTracker(
             return TrackerAction.Unused(RejectionReason.TOO_SLOW_TO_ARM)
         }
         sidewaysAction(origin, sample)?.let { return armSideways(it) }
+        alongEdgeAction(origin, sample)?.let {
+            arm = Arm.AlongEdge(it)
+            return TrackerAction.Armed(scheduleHoldMs = null, alongEdge = it)
+        }
         if (!hasArmed(origin, sample)) return TrackerAction.None
 
         arm = Arm.Holding(sample)
         return TrackerAction.Armed(
-            scheduleHoldMs = if (holdAction != null) configuration.recentsHoldMs else null,
+            scheduleHoldMs = if (holdAction != null) holdMs else null,
         )
     }
 
     private fun whileArmed(origin: TouchSample, state: Arm, sample: TouchSample): TrackerAction {
+        // Committed once armed: nothing later in the swipe changes what the release does.
+        if (state is Arm.AlongEdge) return TrackerAction.None
         if (holdAction == null) return followSide(origin, state, sample)
         return when (state) {
+            is Arm.HeldForSplit -> afterHold(state.anchor, sample)
             is Arm.Holding -> {
                 // An upward drift can arm Home before the sideways travel accumulates, so a
                 // gesture may still become a sideways one until the hold fires.
@@ -160,7 +176,7 @@ class GestureTracker(
             return TrackerAction.None
         }
         arm = Arm.Holding(sample)
-        return TrackerAction.RearmHold(configuration.recentsHoldMs)
+        return TrackerAction.RearmHold(holdMs)
     }
 
     // A back swipe is judged by where the finger is, against the same distance that armed it,
@@ -191,14 +207,27 @@ class GestureTracker(
         if (!moved) return TrackerAction.None
 
         arm = Arm.Holding(sample)
-        return TrackerAction.RearmHold(configuration.recentsHoldMs)
+        return TrackerAction.RearmHold(holdMs)
     }
 
     fun onHoldElapsed(): TrackerAction {
         val action = holdAction ?: return TrackerAction.None
-        if (tracked == null || arm !is Arm.Holding) return TrackerAction.None
+        val state = arm
+        if (tracked == null || state !is Arm.Holding) return TrackerAction.None
+        if (configuration.splitOnHoldEnabled) {
+            arm = Arm.HeldForSplit(state.anchor)
+            return TrackerAction.HoldReached
+        }
         arm = Arm.Fired
         return TrackerAction.Fire(action, edge)
+    }
+
+    // After the hold, a second push upward opens Recents mid-gesture; otherwise the release splits.
+    private fun afterHold(anchor: TouchSample, sample: TouchSample): TrackerAction {
+        val risenPx = anchor.yPx - sample.yPx
+        if (risenPx < configuration.recentsAfterHoldDistanceDp * density) return TrackerAction.None
+        arm = Arm.Fired
+        return TrackerAction.Fire(GestureAction.Recents, edge)
     }
 
     /** Fires only for a touch still down, unarmed and within the slop since DOWN. */
@@ -219,6 +248,15 @@ class GestureTracker(
 
         if (state is Arm.Fired) return TrackerAction.None
         if (origin == null) return TrackerAction.Unused(rejectionFor(start, sample))
+        if (state is Arm.AlongEdge) return TrackerAction.Fire(state.action, edge)
+        if (state is Arm.HeldForSplit) {
+            // Dragged back down to the edge before letting go reads as changing one's mind.
+            return if (isPastTrigger(origin, sample)) {
+                TrackerAction.Fire(GestureAction.SplitScreen, edge)
+            } else {
+                TrackerAction.Reverted
+            }
+        }
         if (state != null) {
             // The release point decides, so a swipe brought back to the edge in one batched
             // event reverts as surely as one that disarmed on the way.
@@ -230,7 +268,7 @@ class GestureTracker(
         // load does this, and a slow emulator does it reliably. The release is still a
         // swipe if it clears the threshold on its own, so judge it by the same rule.
         if (sample.timestampMs - origin.timestampMs <= configuration.maximumArmDurationMs) {
-            val late = sidewaysAction(origin, sample)
+            val late = sidewaysAction(origin, sample) ?: alongEdgeAction(origin, sample)
             if (late != null) return TrackerAction.Fire(late, edge)
             if (hasArmed(origin, sample)) return TrackerAction.Fire(shortAction, edge)
         }
@@ -269,6 +307,20 @@ class GestureTracker(
         return if (sideways > 0f) GestureAction.PreviousApp else GestureAction.NextApp
     }
 
+    // stupidgiant fork: a stroke up or down along a side edge, rather than in from it. Held to a
+    // narrower cone than Back, so a diagonal swipe in from the edge stays Back.
+    private fun alongEdgeAction(origin: TouchSample, sample: TouchSample): GestureAction? {
+        if (edge == ScreenEdge.BOTTOM) return null
+        val vertical = sample.yPx - origin.yPx
+        if (abs(vertical) < configuration.sideVerticalSwipeDistanceDp * density) return null
+        if (abs(sample.xPx - origin.xPx) > abs(vertical) * ALONG_EDGE_TOLERANCE) return null
+        return when {
+            vertical < 0f && configuration.screenshotSwipeEnabled -> GestureAction.Screenshot
+            vertical > 0f && configuration.popOutSwipeEnabled -> GestureAction.PopOut
+            else -> null
+        }
+    }
+
     private fun hasArmed(origin: TouchSample, sample: TouchSample): Boolean {
         val travelPx = travelFrom(origin, sample)
         if (travelPx < minimumDistancePx) return false
@@ -305,5 +357,10 @@ class GestureTracker(
                 RejectionReason.TOO_SLOW_TO_ARM
             else -> RejectionReason.INSUFFICIENT_MOVEMENT
         }
+    }
+
+    private companion object {
+        /** Sideways drift allowed per unit of travel along the edge, about 27 degrees. */
+        const val ALONG_EDGE_TOLERANCE = 0.5f
     }
 }

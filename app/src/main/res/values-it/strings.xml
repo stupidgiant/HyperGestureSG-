@@ -19,7 +19,7 @@
 -->
 <!-- Translated with DeepL. Native speakers are welcome to review it and contribute. -->
 <resources>
-    <string name="app_name">HyperGesture</string>
+    <string name="app_name">HyperGesture SG</string>
 
     <!-- Shown by the system in the accessibility settings list. -->
     <string name="accessibility_service_description">Rileva i gesti dai bordi dello schermo ed esegue le funzioni “Indietro”, “Home” e “App recenti”. Il servizio serve solo per la navigazione e non legge i contenuti dello schermo né i tasti digitati, né invia nulla dal tuo dispositivo. L’app stessa si collega a GitHub solo se attivi la verifica degli aggiornamenti.</string>

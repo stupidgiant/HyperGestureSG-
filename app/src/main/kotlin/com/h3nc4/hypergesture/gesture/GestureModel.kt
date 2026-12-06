@@ -51,6 +51,21 @@ sealed interface GestureAction {
     data object CircleToSearch : GestureAction {
         override val id: String = "CircleToSearch"
     }
+
+    /** stupidgiant fork: a swipe up along a side edge. */
+    data object Screenshot : GestureAction {
+        override val id: String = "Screenshot"
+    }
+
+    /** stupidgiant fork: swipe up from the bottom, hold, and let go. */
+    data object SplitScreen : GestureAction {
+        override val id: String = "SplitScreen"
+    }
+
+    /** stupidgiant fork: the app in front reopened as a floating window. Experimental. */
+    data object PopOut : GestureAction {
+        override val id: String = "PopOut"
+    }
 }
 
 enum class ScreenEdge { LEFT, RIGHT, BOTTOM }
@@ -87,6 +102,20 @@ data class GestureConfiguration(
     val circleToSearchFollowsSystemTiming: Boolean = true,
     /** Used only when [circleToSearchFollowsSystemTiming] is off. */
     val circleToSearchHoldMs: Long = PlatformDefaults.LONG_PRESS_TIMEOUT_MS,
+    /** stupidgiant fork: a swipe up along a side edge takes a screenshot. */
+    val screenshotSwipeEnabled: Boolean = true,
+    /** stupidgiant fork: a swipe down along a side edge pops the app out into a floating window. */
+    val popOutSwipeEnabled: Boolean = true,
+    /** How far a finger must travel along a side edge, longer than Back so a scroll near the edge is spared. */
+    val sideVerticalSwipeDistanceDp: Float = 48f,
+    /**
+     * stupidgiant fork: the bottom hold no longer opens Recents at once. Letting go after the hold
+     * toggles split screen, and carrying on upward past [recentsAfterHoldDistanceDp] opens Recents.
+     */
+    val splitOnHoldEnabled: Boolean = true,
+    val recentsAfterHoldDistanceDp: Float = 40f,
+    /** Longer than [recentsHoldMs], since a slow Home swipe that pauses would otherwise split the screen. */
+    val splitHoldMs: Long = 350L,
     /** Read from the device at runtime and never persisted. */
     val platform: PlatformDefaults = PlatformDefaults(),
 ) {
@@ -143,7 +172,12 @@ sealed interface TrackerAction {
     data class Armed(
         val scheduleHoldMs: Long?,
         val appSwitch: GestureAction? = null,
+        /** A swipe along a side edge rather than in from it, so no Back bulge is drawn. */
+        val alongEdge: GestureAction? = null,
     ) : TrackerAction
+
+    /** The bottom hold elapsed: letting go now splits, carrying on upward opens Recents. */
+    data object HoldReached : TrackerAction
 
     data class RearmHold(val delayMs: Long) : TrackerAction
 

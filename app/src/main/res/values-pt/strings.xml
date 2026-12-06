@@ -19,7 +19,7 @@
 -->
 <!-- Brazilian Portuguese. A HyperOS screen or option name must match what HyperOS 3 shows in pt-BR. -->
 <resources>
-    <string name="app_name">HyperGesture</string>
+    <string name="app_name">HyperGesture SG</string>
 
     <!-- Shown by the system in the accessibility settings list. -->
     <string name="accessibility_service_description">Reconhece os gestos de deslizar a partir das bordas da tela e executa as funções “Voltar”, “Início” e “Aplicativos recentes”. O serviço serve apenas para navegação e não lê o conteúdo da tela nem os teclas digitadas, nem envia nada do seu aparelho. O aplicativo só entra em contato com o GitHub se você ativar a verificação de atualizações.</string>

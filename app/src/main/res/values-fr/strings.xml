@@ -19,7 +19,7 @@
 -->
 <!-- Translated with DeepL. Native speakers are welcome to review it and contribute. -->
 <resources>
-    <string name="app_name">HyperGesture</string>
+    <string name="app_name">HyperGesture SG</string>
 
     <!-- Shown by the system in the accessibility settings list. -->
     <string name="accessibility_service_description">Elle détecte les glissements depuis les bords de l\'écran et exécute les actions « Retour », « Accueil » et « Applications récentes ». Ce service sert uniquement à la navigation ; il ne lit ni le contenu de l\'écran ni les frappes au clavier, et n\'envoie aucune donnée depuis ton appareil. L\'appli elle-même ne se connecte à GitHub que si tu actives la vérification des mises à jour.</string>

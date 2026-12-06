@@ -27,7 +27,7 @@ class LandscapeConfirmTest {
     // A real bottom tracker at density 3 on a 2400 by 1080 landscape screen, fed through the
     // model the way the overlay does, recording what reached the system.
     private class Screen(
-        configuration: GestureConfiguration = GestureConfiguration(),
+        configuration: GestureConfiguration = GestureConfiguration().upstream(),
         landscape: Boolean = true,
     ) {
         private val tracker = GestureTracker(ScreenEdge.BOTTOM, configuration, density = 3f)
@@ -169,7 +169,7 @@ class LandscapeConfirmTest {
 
     @Test
     fun `with the setting off landscape goes Home on the first swipe`() {
-        val screen = Screen(GestureConfiguration(landscapeConfirmEnabled = false))
+        val screen = Screen(GestureConfiguration(landscapeConfirmEnabled = false).upstream())
         screen.swipeUp()
         assertEquals(listOf(GestureAction.Home), screen.performed)
         assertTrue(screen.pills.isEmpty())
@@ -215,7 +215,7 @@ class LandscapeConfirmTest {
 
     @Test
     fun `a sideways app switch asks for the same confirmation`() {
-        val screen = Screen(GestureConfiguration(appSwitchEnabled = true))
+        val screen = Screen(GestureConfiguration(appSwitchEnabled = true).upstream())
         screen.swipeRight()
         assertEquals(listOf(GestureAction.PreviousApp), screen.pills)
         screen.swipeRight()
@@ -279,7 +279,7 @@ class LandscapeConfirmTest {
 
     @Test
     fun `a Circle to Search hold after the pill drops it and the next swipe asks again`() {
-        val screen = Screen(GestureConfiguration(circleToSearchEnabled = true))
+        val screen = Screen(GestureConfiguration(circleToSearchEnabled = true).upstream())
         screen.swipeUp()
         screen.pause(300L)
         screen.longPress()

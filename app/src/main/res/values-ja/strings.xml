@@ -19,7 +19,7 @@
 -->
 <!-- Translated with DeepL. Native speakers are welcome to review it and contribute. -->
 <resources>
-    <string name="app_name">HyperGesture</string>
+    <string name="app_name">HyperGesture SG</string>
 
     <!-- Shown by the system in the accessibility settings list. -->
     <string name="accessibility_service_description">画面の端からのスワイプを認識し、「戻る」「ホーム」「最近使ったアプリ」の操作を実行する。このサービスはナビゲーションのみを目的としており、画面の内容やキー入力を読み取ったり、デバイスから何かを送信したりすることはない。アプリ自体がGitHubに接続するのは、更新チェックを有効にした場合のみだ。</string>

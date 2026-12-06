@@ -79,10 +79,12 @@ class BackBellyState {
     /** Applies one tracker verdict, so the overlay and the tests share one mapping. */
     fun follow(action: TrackerAction, dragDp: Float) {
         when (action) {
-            is TrackerAction.Armed -> arm(dragDp)
+            is TrackerAction.Armed -> if (action.alongEdge == null) arm(dragDp)
             is TrackerAction.Disarmed -> disarm(dragDp)
             is TrackerAction.Fire, is TrackerAction.Reverted, is TrackerAction.Unused -> hide()
-            is TrackerAction.None, is TrackerAction.RearmHold, is TrackerAction.ScheduleLongPress ->
+            is TrackerAction.None, is TrackerAction.RearmHold, is TrackerAction.ScheduleLongPress,
+            is TrackerAction.HoldReached,
+            ->
                 drag(dragDp)
         }
     }

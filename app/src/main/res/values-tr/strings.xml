@@ -19,7 +19,7 @@
 -->
 <!-- Translated with DeepL. Native speakers are welcome to review it and contribute. -->
 <resources>
-    <string name="app_name">HyperGesture</string>
+    <string name="app_name">HyperGesture SG</string>
 
     <!-- Shown by the system in the accessibility settings list. -->
     <string name="accessibility_service_description">Ekran kenarlarından yapılan kaydırma hareketlerini algılar ve Geri, Ana Sayfa ve Son Kullanılanlar işlevlerini yerine getirir. Bu hizmet yalnızca gezinme amaçlıdır; ekran içeriğini veya tuş vuruşlarını okumaz ya da cihazınızdan herhangi bir bilgi göndermez. Uygulama, yalnızca güncelleme kontrolü özelliğini etkinleştirdiğinizde GitHub ile bağlantı kurar.</string>

@@ -19,7 +19,7 @@
 -->
 <!-- Translated with DeepL. Native speakers are welcome to review it and contribute. -->
 <resources>
-    <string name="app_name">HyperGesture</string>
+    <string name="app_name">HyperGesture SG</string>
 
     <!-- Shown by the system in the accessibility settings list. -->
     <string name="accessibility_service_description">Reconoce los deslizamientos desde los bordes de la pantalla y ejecuta las funciones de “Atrás”, “Inicio” y “Aplicaciones recientes”. El servicio sirve únicamente para la navegación y no lee el contenido de la pantalla ni las pulsaciones de teclas, ni envía nada desde tu dispositivo. La app en sí solo se conecta con GitHub si activas la opción de buscar actualizaciones.</string>

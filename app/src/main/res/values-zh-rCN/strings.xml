@@ -19,7 +19,7 @@
 -->
 <!-- Translated with DeepL. Native speakers are welcome to review it and contribute. -->
 <resources>
-    <string name="app_name">HyperGesture</string>
+    <string name="app_name">HyperGesture SG</string>
 
     <!-- Shown by the system in the accessibility settings list. -->
     <string name="accessibility_service_description">可识别从屏幕边缘滑动的手势，并执行“返回”、“主屏幕”和“最近任务”操作。该服务仅用于导航，不会读取屏幕内容或按键操作，也不会向设备外部发送任何信息。只有当您开启其更新检查功能时，该应用才会连接 GitHub。</string>

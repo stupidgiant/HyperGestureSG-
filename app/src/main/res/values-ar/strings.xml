@@ -19,7 +19,7 @@
 -->
 <!-- Translated with DeepL. Native speakers are welcome to review it and contribute. -->
 <resources>
-    <string name="app_name">HyperGesture</string>
+    <string name="app_name">HyperGesture SG</string>
 
     <!-- Shown by the system in the accessibility settings list. -->
     <string name="accessibility_service_description">يتعرف على حركات التمرير من حواف الشاشة ويقوم بتنفيذ وظائف «الرجوع» و«الشاشة الرئيسية» و«التطبيقات الأخيرة». هذه الخدمة مخصصة للتنقل فقط، ولا تقرأ محتوى الشاشة أو ضغطات المفاتيح، ولا ترسل أي شيء من جهازك. ولا يتصل التطبيق نفسه بـ GitHub إلا إذا قمت بتشغيل ميزة التحقق من التحديثات.</string>

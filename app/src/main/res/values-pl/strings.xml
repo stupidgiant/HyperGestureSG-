@@ -19,7 +19,7 @@
 -->
 <!-- Translated with DeepL. Native speakers are welcome to review it and contribute. -->
 <resources>
-    <string name="app_name">HyperGesture</string>
+    <string name="app_name">HyperGesture SG</string>
 
     <!-- Shown by the system in the accessibility settings list. -->
     <string name="accessibility_service_description">Rozpoznaje gesty przesuwania od krawędzi ekranu i uruchamia przyciski „Wstecz”, „Ekran główny” oraz „Ostatnie aplikacje”. Usługa służy wyłącznie do nawigacji – nie odczytuje treści wyświetlanej na ekranie ani naciśnięć klawiszy, ani nie wysyła żadnych danych z twojego urządzenia. Sama aplikacja łączy się z GitHubem tylko wtedy, gdy włączysz sprawdzanie aktualizacji.</string>

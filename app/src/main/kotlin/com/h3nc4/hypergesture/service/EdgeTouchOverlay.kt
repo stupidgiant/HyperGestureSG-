@@ -594,6 +594,7 @@ internal class EdgeTouchOverlay(
                 !admitted && buzz -> confirmTick()
                 !admitted || !buzz -> Unit
                 action is TrackerAction.Fire && action.action == GestureAction.CircleToSearch -> longPressTick()
+                action is TrackerAction.HoldReached -> longPressTick()
                 else -> tick()
             }
             when (action) {
@@ -605,7 +606,7 @@ internal class EdgeTouchOverlay(
                 is TrackerAction.Armed -> {
                     // A swipe is under way, so this touch can no longer be a long press.
                     removeCallbacks(longPressRunnable)
-                    note("$edge armed (hold=${action.scheduleHoldMs})")
+                    note("$edge armed (hold=${action.scheduleHoldMs} along=${action.alongEdge?.id})")
                     action.scheduleHoldMs?.let { postDelayed(holdRunnable, it) }
                     if (action.appSwitch != null) onAppSwitchArmed(stream)
                 }
@@ -622,6 +623,7 @@ internal class EdgeTouchOverlay(
                         onFire(stream, action.action)
                     }
                 }
+                is TrackerAction.HoldReached -> note("$edge hold reached, release splits, push up for Recents")
                 is TrackerAction.Disarmed -> Log.d(TAG, "$edge disarmed, pulled back inside the trigger")
                 // Consumed rather than replayed: the app never asked for this swipe.
                 is TrackerAction.Reverted -> Log.i(TAG, "GESTURE_REVERTED $edge")

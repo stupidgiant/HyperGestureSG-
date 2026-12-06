@@ -31,7 +31,7 @@ android {
     buildToolsVersion = "37.0.0"
 
     defaultConfig {
-        applicationId = "com.h3nc4.hypergesture"
+        applicationId = "com.stupidgiant.hypergesture"
         // 30 for WindowMetrics insets + setSystemGestureExclusionRects, which the
         // edge overlays need to be positioned correctly.
         minSdk = 30

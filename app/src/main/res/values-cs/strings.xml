@@ -19,7 +19,7 @@
 -->
 <!-- Translated with DeepL. Native speakers are welcome to review it and contribute. -->
 <resources>
-    <string name="app_name">HyperGesture</string>
+    <string name="app_name">HyperGesture SG</string>
 
     <!-- Shown by the system in the accessibility settings list. -->
     <string name="accessibility_service_description">Rozpoznává gesta přejetí od okrajů obrazovky a spouští funkce „Zpět“, „Domů“ a „Nedávné“. Tato služba slouží výhradně k navigaci a nečte obsah obrazovky ani stisky kláves, ani z vašeho zařízení nic neodesílá. Samotná aplikace se spojuje s GitHubem pouze v případě, že zapnete kontrolu aktualizací.</string>

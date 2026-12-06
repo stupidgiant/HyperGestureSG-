@@ -19,7 +19,7 @@
 -->
 <!-- Translated with DeepL. Native speakers are welcome to review it and contribute. -->
 <resources>
-    <string name="app_name">HyperGesture</string>
+    <string name="app_name">HyperGesture SG</string>
 
     <!-- Shown by the system in the accessibility settings list. -->
     <string name="accessibility_service_description">Розпізнає жести з країв екрана та виконує функції «Назад», «Головний екран» і «Останні». Ця служба призначена виключно для навігації; вона не зчитує вміст екрана, не фіксує натискання клавіш і не надсилає жодних даних з вашого пристрою. Сам додаток зв’язується з GitHub лише в тому випадку, якщо ви увімкнете перевірку оновлень.</string>

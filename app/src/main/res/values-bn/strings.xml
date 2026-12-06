@@ -19,7 +19,7 @@
 -->
 <!-- Translated with DeepL. Native speakers are welcome to review it and contribute. -->
 <resources>
-    <string name="app_name">HyperGesture</string>
+    <string name="app_name">HyperGesture SG</string>
 
     <!-- Shown by the system in the accessibility settings list. -->
     <string name="accessibility_service_description">স্ক্রিনের প্রান্ত থেকে সোয়াইপ শনাক্ত করে এবং ব্যাক, হোম ও সাম্প্রতিক কার্য সম্পন্ন করে। এই সেবা শুধুমাত্র নেভিগেশনের জন্য, এবং এটি স্ক্রিনের বিষয়বস্তু বা কীস্ট্রোক পড়ে না বা আপনার ডিভাইস থেকে কোনো কিছু পাঠায় না। অ্যাপটি নিজে GitHub-এ যোগাযোগ করে শুধুমাত্র যখন আপনি এর আপডেট চেক চালু করবেন।</string>

@@ -19,7 +19,7 @@
 -->
 <!-- Translated with DeepL. Native speakers are welcome to review it and contribute. -->
 <resources>
-    <string name="app_name">HyperGesture</string>
+    <string name="app_name">HyperGesture SG</string>
 
     <!-- Shown by the system in the accessibility settings list. -->
     <string name="accessibility_service_description">यह स्क्रीन के किनारों से स्वाइप को पहचानता है और बैक, होम और हाल की क्रियाएँ करता है। यह सेवा केवल नेविगेशन के लिए है, और यह स्क्रीन की सामग्री या कीस्ट्रोक्स नहीं पढ़ती है, न ही आपके डिवाइस से कुछ भी भेजती है। ऐप स्वयं केवल तभी GitHub से संपर्क करता है जब आप इसकी अपडेट जांच चालू करते हैं।</string>

@@ -19,7 +19,7 @@
 -->
 <!-- Translated with DeepL. Native speakers are welcome to review it and contribute. -->
 <resources>
-    <string name="app_name">HyperGesture</string>
+    <string name="app_name">HyperGesture SG</string>
 
     <!-- Shown by the system in the accessibility settings list. -->
     <string name="accessibility_service_description">Erkennt Wischgesten vom Bildschirmrand und führt die Funktionen „Zurück“, „Startseite“ und „Zuletzt verwendet“ aus. Der Dienst dient ausschließlich der Navigation und liest weder Bildschirminhalte noch Tastenanschläge aus, noch sendet er Daten von deinem Gerät. Die App selbst kontaktiert GitHub nur, wenn du die Update-Prüfung aktivierst.</string>

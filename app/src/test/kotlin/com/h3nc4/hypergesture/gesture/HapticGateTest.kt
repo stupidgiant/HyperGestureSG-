@@ -26,7 +26,7 @@ class HapticGateTest {
     // Feeds a real tracker at density 3 through the gate and lists the actions that buzzed.
     private class Run(
         edge: ScreenEdge,
-        configuration: GestureConfiguration = GestureConfiguration(),
+        configuration: GestureConfiguration = GestureConfiguration().upstream(),
     ) {
         private val tracker = GestureTracker(edge, configuration, density = 3f)
         private val gate = HapticGate()
@@ -121,7 +121,7 @@ class HapticGateTest {
 
     @Test
     fun `an app switch buzzes once, on arming`() {
-        val run = Run(ScreenEdge.BOTTOM, GestureConfiguration(appSwitchEnabled = true))
+        val run = Run(ScreenEdge.BOTTOM, GestureConfiguration(appSwitchEnabled = true).upstream())
         run.down(540f, 2300f)
         run.move(700f, 2300f)
         assertTrue(run.up(700f, 2300f) is TrackerAction.Fire)

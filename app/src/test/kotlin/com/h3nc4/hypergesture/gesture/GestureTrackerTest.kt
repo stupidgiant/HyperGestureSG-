@@ -32,7 +32,7 @@ class GestureTrackerTest {
     private fun tracker(
         edge: ScreenEdge,
         density: Float = phoneDensity,
-        configuration: GestureConfiguration = GestureConfiguration(),
+        configuration: GestureConfiguration = GestureConfiguration().upstream(),
     ) = GestureTracker(edge, configuration, density)
 
     private fun sample(x: Float, y: Float, t: Long) = TouchSample(x, y, t)
@@ -40,7 +40,7 @@ class GestureTrackerTest {
     // App switching is off by default, so every sideways case asks for it explicitly.
     private fun switchingTracker(edge: ScreenEdge = ScreenEdge.BOTTOM) = tracker(
         edge,
-        configuration = GestureConfiguration(appSwitchEnabled = true),
+        configuration = GestureConfiguration(appSwitchEnabled = true).upstream(),
     )
 
     @Test
@@ -265,7 +265,7 @@ class GestureTrackerTest {
 
     @Test
     fun `a custom hold duration is reported back to the caller`() {
-        val configuration = GestureConfiguration(recentsHoldMs = 250L)
+        val configuration = GestureConfiguration(recentsHoldMs = 250L).upstream()
         val t = tracker(ScreenEdge.BOTTOM, configuration = configuration)
         t.onDown(sample(540f, 2395f, 0L))
         val armed = t.onMove(sample(540f, 2295f, 50L)) as TrackerAction.Armed
@@ -274,7 +274,7 @@ class GestureTrackerTest {
 
     @Test
     fun `a larger minimum distance delays arming`() {
-        val configuration = GestureConfiguration(sideMinimumSwipeDistanceDp = 60f)
+        val configuration = GestureConfiguration(sideMinimumSwipeDistanceDp = 60f).upstream()
         val t = tracker(ScreenEdge.LEFT, configuration = configuration)
         t.onDown(sample(5f, 1200f, 0L))
         // 100px is 36dp: enough by default, not enough at 60dp.
@@ -654,7 +654,7 @@ class GestureTrackerTest {
 
     @Test
     fun `a revert is measured against the configured trigger distance`() {
-        val configuration = GestureConfiguration(sideMinimumSwipeDistanceDp = 60f)
+        val configuration = GestureConfiguration(sideMinimumSwipeDistanceDp = 60f).upstream()
         val t = tracker(ScreenEdge.LEFT, configuration = configuration)
         t.onDown(sample(5f, 1200f, 0L))
         assertTrue(t.onMove(sample(205f, 1200f, 60L)) is TrackerAction.Armed)

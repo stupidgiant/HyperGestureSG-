@@ -19,7 +19,7 @@
 -->
 <!-- Translated with DeepL. Native speakers are welcome to review it and contribute. -->
 <resources>
-    <string name="app_name">HyperGesture</string>
+    <string name="app_name">HyperGesture SG</string>
 
     <!-- Shown by the system in the accessibility settings list. -->
     <string name="accessibility_service_description">ระบบจะตรวจจับการปัดจากขอบหน้าจอและดำเนินการกลับ, หน้าหลัก และรายการล่าสุด บริการนี้ใช้เพื่อการนำทางเท่านั้น และไม่อ่านเนื้อหาบนหน้าจอหรือการกดปุ่ม รวมถึงไม่ส่งข้อมูลใดๆ ออกจากอุปกรณ์ของคุณ แอปนี้จะติดต่อกับ GitHub เฉพาะเมื่อคุณเปิดการตรวจสอบการอัปเดตเท่านั้น</string>

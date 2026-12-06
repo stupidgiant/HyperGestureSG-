@@ -19,7 +19,7 @@
 -->
 <!-- Translated with DeepL. Native speakers are welcome to review it and contribute. -->
 <resources>
-    <string name="app_name">HyperGesture</string>
+    <string name="app_name">HyperGesture SG</string>
 
     <!-- Shown by the system in the accessibility settings list. -->
     <string name="accessibility_service_description">Ứng dụng nhận diện các cử chỉ vuốt từ mép màn hình và thực hiện các chức năng Quay lại, Màn hình chính và Ứng dụng gần đây. Dịch vụ này chỉ dành cho việc điều hướng, không đọc nội dung màn hình hay các phím bấm, cũng như không gửi bất kỳ dữ liệu nào ra khỏi thiết bị của cậu. Bản thân ứng dụng chỉ kết nối với GitHub khi cậu bật tính năng kiểm tra cập nhật.</string>

@@ -19,7 +19,7 @@
 -->
 <!-- Translated with DeepL. Native speakers are welcome to review it and contribute. -->
 <resources>
-    <string name="app_name">HyperGesture</string>
+    <string name="app_name">HyperGesture SG</string>
 
     <!-- Shown by the system in the accessibility settings list. -->
     <string name="accessibility_service_description">Recunoaște gesturile de glisare de la marginile ecranului și execută acțiunile „Înapoi”, „Acasă” și „Aplicații recente”. Serviciul este destinat exclusiv navigării și nu citește conținutul ecranului sau apăsările de taste și nu trimite nimic de pe dispozitivul tău. Aplicația în sine se conectează la GitHub doar dacă activezi opțiunea de verificare a actualizărilor.</string>

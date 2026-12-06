@@ -31,7 +31,7 @@ class CircleToSearchGestureTest {
     private fun tracker(
         edge: ScreenEdge = ScreenEdge.BOTTOM,
         enabled: Boolean = true,
-        configuration: GestureConfiguration = GestureConfiguration(circleToSearchEnabled = enabled),
+        configuration: GestureConfiguration = GestureConfiguration(circleToSearchEnabled = enabled).upstream(),
         handleCenterXPx: Float? = null,
     ) = GestureTracker(edge, configuration, density, handleCenterXPx)
 
@@ -114,7 +114,7 @@ class CircleToSearchGestureTest {
             configuration = GestureConfiguration(
                 circleToSearchEnabled = true,
                 bottomMinimumSwipeDistanceDp = 4f,
-            ),
+            ).upstream(),
         )
         t.onDown(sample(540f, 2395f, 0L))
         assertTrue(t.onMove(sample(540f, 2380f, 50L)) is TrackerAction.Armed)
@@ -160,7 +160,7 @@ class CircleToSearchGestureTest {
         val configuration = GestureConfiguration(
             circleToSearchEnabled = true,
             platform = PlatformDefaults(longPressTimeoutMs = 1000L),
-        )
+        ).upstream()
         assertEquals(
             TrackerAction.ScheduleLongPress(1000L),
             tracker(configuration = configuration).onDown(sample(540f, 2395f, 0L)),
@@ -173,7 +173,7 @@ class CircleToSearchGestureTest {
             circleToSearchEnabled = true,
             circleToSearchFollowsSystemTiming = false,
             circleToSearchHoldMs = 650L,
-        )
+        ).upstream()
         assertEquals(
             TrackerAction.ScheduleLongPress(650L),
             tracker(configuration = configuration).onDown(sample(540f, 2395f, 0L)),
@@ -204,7 +204,7 @@ class CircleToSearchGestureTest {
         val configuration = GestureConfiguration(
             circleToSearchEnabled = true,
             platform = PlatformDefaults(handleWidthDp = 20f),
-        )
+        ).upstream()
         // 60px from the centre: outside a 20dp handle, inside the 66px half of 48dp.
         val t = tracker(configuration = configuration, handleCenterXPx = 540f)
         assertTrue(t.onDown(sample(600f, 2395f, 0L)) is TrackerAction.ScheduleLongPress)
@@ -223,7 +223,7 @@ class CircleToSearchGestureTest {
         configuration = GestureConfiguration(
             circleToSearchEnabled = true,
             platform = PlatformDefaults(longPressTimeoutMs = longPressTimeoutMs),
-        ),
+        ).upstream(),
     )
 
     @Test
@@ -252,7 +252,7 @@ class CircleToSearchGestureTest {
             circleToSearchEnabled = true,
             circleToSearchFollowsSystemTiming = false,
             circleToSearchHoldMs = 1500L,
-        )
+        ).upstream()
         val t = tracker(configuration = configuration)
         assertEquals(TrackerAction.ScheduleLongPress(1500L), t.onDown(sample(540f, 2395f, 0L)))
         assertEquals(TrackerAction.None, t.onMove(sample(545f, 2390f, 1200L)))
@@ -296,7 +296,7 @@ class CircleToSearchGestureTest {
         val configuration = GestureConfiguration(
             circleToSearchEnabled = true,
             platform = PlatformDefaults(longPressTimeoutMs = 1500L),
-        )
+        ).upstream()
         val t = tracker(configuration = configuration, handleCenterXPx = 540f)
         assertEquals(TrackerAction.None, t.onDown(sample(900f, 2395f, 0L)))
         assertEquals(

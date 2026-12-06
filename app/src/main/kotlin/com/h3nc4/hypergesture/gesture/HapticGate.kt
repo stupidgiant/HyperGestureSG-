@@ -34,6 +34,8 @@ class HapticGate {
             armTicked = false
             !ticked
         }
+        // The fork's hold has a buzz of its own, so the finger knows split screen is armed.
+        is TrackerAction.HoldReached -> true
         is TrackerAction.Disarmed -> {
             armTicked = false
             false

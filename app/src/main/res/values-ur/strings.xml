@@ -19,7 +19,7 @@
 -->
 <!-- Translated with DeepL. Native speakers are welcome to review it and contribute. -->
 <resources>
-    <string name="app_name">HyperGesture</string>
+    <string name="app_name">HyperGesture SG</string>
 
     <!-- Shown by the system in the accessibility settings list. -->
     <string name="accessibility_service_description">یہ اسکرین کے کناروں سے کی جانے والی سوائپس کو پہچانتا ہے اور بیک، ہوم اور حالیہ فعالیتیں انجام دیتا ہے۔ یہ سروس صرف نیویگیشن کے لیے ہے، اور یہ اسکرین کا مواد یا کی اسٹروکس نہیں پڑھتی اور نہ ہی آپ کے آلے سے کچھ بھی بھیجتی ہے۔ یہ ایپ خود صرف تب GitHub سے رابطہ کرتی ہے جب آپ اس کی اپ ڈیٹ چیک آن کر دیں۔</string>

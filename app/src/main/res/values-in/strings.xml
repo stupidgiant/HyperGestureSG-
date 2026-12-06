@@ -19,7 +19,7 @@
 -->
 <!-- Translated with DeepL. Native speakers are welcome to review it and contribute. -->
 <resources>
-    <string name="app_name">HyperGesture</string>
+    <string name="app_name">HyperGesture SG</string>
 
     <!-- Shown by the system in the accessibility settings list. -->
     <string name="accessibility_service_description">Mendeteksi gerakan mengusap dari tepi layar dan menjalankan fungsi Kembali, Beranda, dan Aplikasi Terbaru. Layanan ini hanya diperuntukkan bagi navigasi, dan tidak membaca konten layar atau penekanan tombol, serta tidak mengirimkan apa pun dari perangkat Anda. Aplikasi ini sendiri hanya menghubungi GitHub jika Anda mengaktifkan fitur pemeriksaan pembaruan.</string>

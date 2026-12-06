@@ -19,7 +19,7 @@
 -->
 <!-- Translated with DeepL. Native speakers are welcome to review it and contribute. -->
 <resources>
-    <string name="app_name">HyperGesture</string>
+    <string name="app_name">HyperGesture SG</string>
 
     <!-- Shown by the system in the accessibility settings list. -->
     <string name="accessibility_service_description">Herkent veegbewegingen vanaf de randen van het scherm en voert de functies ‘Terug’, ‘Home’ en ‘Recente apps’ uit. De dienst is uitsluitend bedoeld voor navigatie en leest geen scherminhoud of toetsaanslagen, noch verstuurt hij iets vanaf je toestel. De app zelf neemt alleen contact op met GitHub als je de update-controle inschakelt.</string>

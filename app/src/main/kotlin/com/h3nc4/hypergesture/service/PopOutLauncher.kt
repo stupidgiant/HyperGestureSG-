@@ -1,0 +1,136 @@
+// Copyright (C) 2026  Jorge Castellanos (stupidgiant)
+//
+// This file is part of HyperGesture.
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+package com.h3nc4.hypergesture.service
+
+import android.app.ActivityOptions
+import android.app.usage.UsageEvents
+import android.app.usage.UsageStatsManager
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Bundle
+import android.util.Log
+import android.widget.Toast
+
+/**
+ * stupidgiant fork, experimental: reopens the app in front as a HyperOS floating window.
+ *
+ * Android gives accessibility services no global action for this, so the app in front is read
+ * from usage events (the same usage access app switching needs) and relaunched with launch
+ * options that ask for a floating window. HyperOS's own helper is tried first, then the AOSP
+ * freeform windowing mode. Either may be refused by the system, which then opens the app
+ * full screen, or not at all: the toast and [lastFailure] say which.
+ */
+class PopOutLauncher(private val context: Context) {
+
+    fun popOut(): Boolean {
+        val packageName = frontPackage() ?: return fail(
+            "pop-out: no app in front found, usage access is probably not granted",
+        )
+        val intent = context.packageManager.getLaunchIntentForPackage(packageName)
+            ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            ?: return fail("pop-out: $packageName has no launch intent")
+
+        for ((name, options) in listOf(
+            "miui" to { miuiOptions(packageName) },
+            "freeform" to ::freeformOptions,
+        )) {
+            val bundle = runCatching(options).getOrNull() ?: continue
+            val started = runCatching { context.startActivity(intent, bundle) }
+                .onFailure { Log.d(TAG, "pop-out via $name threw", it) }
+                .isSuccess
+            if (started) {
+                Log.i(TAG, "POP_OUT $packageName via $name")
+                lastFailure = null
+                return true
+            }
+        }
+        return fail("pop-out: the system refused both floating-window launches for $packageName")
+    }
+
+    // HyperOS keeps the options its launcher uses for small windows in a framework helper.
+    private fun miuiOptions(packageName: String): Bundle? {
+        val helper = Class.forName("android.util.MiuiMultiWindowUtils")
+        val candidates = helper.declaredMethods.filter { it.name == "getActivityOptions" }
+        for (method in candidates.sortedBy { it.parameterTypes.size }) {
+            val types = method.parameterTypes
+            val args: Array<Any?> = when {
+                types.contentEquals(arrayOf(Context::class.java, String::class.java, Boolean::class.javaPrimitiveType)) ->
+                    arrayOf(context, packageName, true)
+                types.contentEquals(
+                    arrayOf(
+                        Context::class.java,
+                        String::class.java,
+                        Boolean::class.javaPrimitiveType,
+                        Boolean::class.javaPrimitiveType,
+                    ),
+                ) -> arrayOf(context, packageName, true, false)
+                else -> continue
+            }
+            method.isAccessible = true
+            val options = runCatching { method.invoke(null, *args) as? ActivityOptions }.getOrNull()
+            if (options != null) return options.toBundle()
+        }
+        return null
+    }
+
+    private fun freeformOptions(): Bundle {
+        val options = ActivityOptions.makeBasic()
+        ActivityOptions::class.java
+            .getMethod("setLaunchWindowingMode", Int::class.javaPrimitiveType)
+            .invoke(options, WINDOWING_MODE_FREEFORM)
+        return options.toBundle()
+    }
+
+    // The newest resumed activity that is neither a home app nor this one.
+    private fun frontPackage(): String? = runCatching {
+        val usage = context.getSystemService(Context.USAGE_STATS_SERVICE) as? UsageStatsManager
+            ?: return@runCatching null
+        val now = System.currentTimeMillis()
+        val events = usage.queryEvents(now - WINDOW_MS, now) ?: return@runCatching null
+        val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+        val homePackages = context.packageManager
+            .queryIntentActivities(home, PackageManager.MATCH_DEFAULT_ONLY)
+            .map { it.activityInfo.packageName }
+            .toSet()
+        var newest: String? = null
+        val event = UsageEvents.Event()
+        while (events.hasNextEvent()) {
+            events.getNextEvent(event)
+            if (event.eventType == UsageEvents.Event.ACTIVITY_RESUMED) newest = event.packageName
+        }
+        newest?.takeIf { it != context.packageName && it !in homePackages }
+    }.getOrNull()
+
+    private fun fail(message: String): Boolean {
+        lastFailure = message
+        Log.w(TAG, message)
+        runCatching { Toast.makeText(context, "Pop-out didn't work here", Toast.LENGTH_SHORT).show() }
+        return false
+    }
+
+    companion object {
+        private const val TAG = "HyperGesture"
+        private const val WINDOWING_MODE_FREEFORM = 5
+        private const val WINDOW_MS = 30L * 60L * 1000L
+
+        @Volatile
+        var lastFailure: String? = null
+            private set
+    }
+}
