@@ -116,6 +116,11 @@ data class GestureConfiguration(
     val recentsAfterHoldDistanceDp: Float = 40f,
     /** Longer than [recentsHoldMs], since a slow Home swipe that pauses would otherwise split the screen. */
     val splitHoldMs: Long = 350L,
+    /**
+     * Split screen only from the right half of the pill. The left half's hold opens Recents at
+     * once, as upstream does.
+     */
+    val splitOnRightHalfOnly: Boolean = true,
     /** Read from the device at runtime and never persisted. */
     val platform: PlatformDefaults = PlatformDefaults(),
 ) {

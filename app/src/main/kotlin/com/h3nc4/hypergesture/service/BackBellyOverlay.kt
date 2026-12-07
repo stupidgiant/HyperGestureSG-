@@ -26,14 +26,18 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.RectF
 import android.graphics.PixelFormat
 import android.util.Log
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
 import android.view.animation.DecelerateInterpolator
+import android.view.animation.OvershootInterpolator
 import com.h3nc4.hypergesture.gesture.BackBelly
 import com.h3nc4.hypergesture.gesture.BackBellyState
+import com.h3nc4.hypergesture.gesture.EdgeTrail
+import com.h3nc4.hypergesture.gesture.EdgeTrailState
 import com.h3nc4.hypergesture.gesture.ScreenEdge
 import com.h3nc4.hypergesture.gesture.TrackerAction
 import kotlin.math.ceil
@@ -54,6 +58,10 @@ internal class BackBellyOverlay(
     private var attached = false
 
     private var release: ValueAnimator? = null
+
+    private val trail = EdgeTrailState()
+
+    private var trailRelease: ValueAnimator? = null
 
     fun install() {
         val params = WindowManager.LayoutParams(
@@ -98,6 +106,64 @@ internal class BackBellyOverlay(
         if (state.visible) view.scale = state.scale
     }
 
+    /**
+     * stupidgiant fork: the trail for a swipe along the edge, from [originY] to [fingerY].
+     * Thin while the stroke is only leaning vertical, wide with an arrow once it is armed,
+     * and shot off towards the end of the screen when it fires.
+     */
+    fun followTrail(action: TrackerAction, originY: Float, fingerY: Float, inwardPx: Float) {
+        val before = trail.phase
+        trail.follow(action, (fingerY - originY) / geometry.density, inwardPx / geometry.density)
+        when (trail.phase) {
+            EdgeTrailState.Phase.HIDDEN -> if (before != EdgeTrailState.Phase.HIDDEN) fadeTrail(launch = false)
+            EdgeTrailState.Phase.FIRED -> if (before != EdgeTrailState.Phase.FIRED) fadeTrail(launch = true)
+            else -> {
+                trailRelease?.cancel()
+                view.trailOriginY = originY
+                view.trailFingerY = fingerY
+                view.trailUpward = trail.upward
+                view.trailAlpha = TRAIL_FOLLOW_ALPHA + (1f - TRAIL_FOLLOW_ALPHA) * trail.progress
+                val armed = trail.phase == EdgeTrailState.Phase.ARMED
+                if (armed && before != EdgeTrailState.Phase.ARMED) view.widenTrail() else if (!armed) view.trailArmed = 0f
+                setWindowVisible(true)
+            }
+        }
+    }
+
+    private fun fadeTrail(launch: Boolean) {
+        trailRelease?.cancel()
+        val startAlpha = view.trailAlpha
+        val startFinger = view.trailFingerY
+        val reach = if (view.trailUpward) -TRAIL_LAUNCH_DP else TRAIL_LAUNCH_DP
+        trailRelease = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = if (launch) TRAIL_LAUNCH_MS else COLLAPSE_MS
+            interpolator = DecelerateInterpolator()
+            addUpdateListener {
+                val t = it.animatedValue as Float
+                view.trailAlpha = startAlpha * (1f - t)
+                if (launch) {
+                    view.trailFingerY = startFinger + reach * geometry.density * t
+                    view.trailOriginY += (view.trailFingerY - view.trailOriginY) * t * 0.5f
+                }
+            }
+            addListener(object : AnimatorListenerAdapter() {
+                private var cancelled = false
+
+                override fun onAnimationCancel(animation: Animator) {
+                    cancelled = true
+                }
+
+                override fun onAnimationEnd(animation: Animator) {
+                    if (cancelled) return
+                    view.trailAlpha = 0f
+                    view.trailArmed = 0f
+                    if (!state.visible) setWindowVisible(false)
+                }
+            })
+            start()
+        }
+    }
+
     private fun appear(fingerY: Float) {
         release?.cancel()
         view.centreY = fingerY - BackBelly.ABOVE_FINGER_DP * geometry.density
@@ -107,6 +173,10 @@ internal class BackBellyOverlay(
 
     /** Xiaomi collapses the belly the same way whether the swipe fired or was cancelled. */
     fun collapse() {
+        if (trail.visible) {
+            trail.hide()
+            fadeTrail(launch = false)
+        }
         if (!state.visible) return
         state.hide()
         animateCollapse()
@@ -127,7 +197,7 @@ internal class BackBellyOverlay(
                 }
 
                 override fun onAnimationEnd(animation: Animator) {
-                    if (!cancelled) setWindowVisible(false)
+                    if (!cancelled && !trail.visible) setWindowVisible(false)
                 }
             })
             start()
@@ -137,8 +207,11 @@ internal class BackBellyOverlay(
     /** Immediate, for a new touch: a replay must never land under a visible window. */
     fun hide() {
         state.hide()
+        trail.hide()
         release?.cancel()
         release = null
+        trailRelease?.cancel()
+        trailRelease = null
         view.reset()
         setWindowVisible(false)
     }
@@ -175,6 +248,45 @@ internal class BackBellyOverlay(
 
         private var arrowAnimator: ValueAnimator? = null
 
+        var trailOriginY = 0f
+
+        var trailFingerY = 0f
+            set(value) {
+                field = value
+                invalidate()
+            }
+
+        var trailUpward = true
+
+        /** 0 while following, 1 once armed: the trail's width and its arrow. */
+        var trailArmed = 0f
+            set(value) {
+                field = value
+                invalidate()
+            }
+
+        var trailAlpha = 0f
+            set(value) {
+                field = value
+                invalidate()
+            }
+
+        private var widenAnimator: ValueAnimator? = null
+
+        private val trailRect = RectF()
+
+        private val trailPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+
+        fun widenTrail() {
+            widenAnimator?.cancel()
+            widenAnimator = ValueAnimator.ofFloat(trailArmed, 1f).apply {
+                duration = TRAIL_WIDEN_MS
+                interpolator = OvershootInterpolator(TRAIL_OVERSHOOT)
+                addUpdateListener { trailArmed = it.animatedValue as Float }
+                start()
+            }
+        }
+
         private val bellyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.argb(BELLY_ALPHA, 0, 0, 0)
         }
@@ -196,6 +308,9 @@ internal class BackBellyOverlay(
         fun fadeArrowOut() = animateArrow(0f, ARROW_OUT_MS, DecelerateInterpolator(ARROW_EASING))
 
         fun reset() {
+            widenAnimator?.cancel()
+            trailArmed = 0f
+            trailAlpha = 0f
             arrowAnimator?.cancel()
             arrowAlpha = 0f
             scale = 0f
@@ -213,6 +328,7 @@ internal class BackBellyOverlay(
 
         override fun onDraw(canvas: Canvas) {
             super.onDraw(canvas)
+            if (trailAlpha > 0f) drawTrail(canvas)
             if (scale <= 0f) return
             val bellyWidth = BackBelly.WIDTH_DP * density * scale
             drawBelly(canvas, bellyWidth)
@@ -247,6 +363,31 @@ internal class BackBellyOverlay(
             canvas.drawPath(arrowPath, arrowPaint)
         }
 
+        // A capsule hugging the edge from where the finger landed to where it is now, in the
+        // belly's colours, with a chevron at the finger once the stroke is armed.
+        private fun drawTrail(canvas: Canvas) {
+            val width = (EdgeTrail.THIN_DP + (EdgeTrail.ARMED_DP - EdgeTrail.THIN_DP) * trailArmed) * density
+            val inset = EdgeTrail.INSET_DP * density
+            val top = minOf(trailOriginY, trailFingerY) - width / 2
+            val bottom = maxOf(trailOriginY, trailFingerY) + width / 2
+            val near = fromEdge(inset)
+            val far = fromEdge(inset + width)
+            trailRect.set(minOf(near, far), top, maxOf(near, far), bottom)
+            trailPaint.color = Color.argb((BELLY_ALPHA * trailAlpha).toInt(), 0, 0, 0)
+            canvas.drawRoundRect(trailRect, width / 2, width / 2, trailPaint)
+            if (trailArmed <= 0f) return
+            val half = EdgeTrail.ARROW_DP * density / 2 * trailArmed.coerceAtMost(1.2f)
+            val cx = trailRect.centerX()
+            val tipY = trailFingerY + if (trailUpward) -half / 2 else half / 2
+            val wingY = trailFingerY + if (trailUpward) half / 2 else -half / 2
+            arrowPath.rewind()
+            arrowPath.moveTo(cx - half, wingY)
+            arrowPath.lineTo(cx, tipY)
+            arrowPath.lineTo(cx + half, wingY)
+            arrowPaint.alpha = (ARROW_MAX_ALPHA * trailAlpha * trailArmed.coerceAtMost(1f)).toInt()
+            canvas.drawPath(arrowPath, arrowPaint)
+        }
+
         private fun fromEdge(inset: Float): Float =
             if (edge == ScreenEdge.LEFT) inset else width - inset
 
@@ -257,11 +398,16 @@ internal class BackBellyOverlay(
             const val ARROW_IN_MS = 100L
             const val ARROW_OUT_MS = 50L
             const val ARROW_EASING = 1.5f
+            const val TRAIL_WIDEN_MS = 180L
+            const val TRAIL_OVERSHOOT = 2.5f
         }
     }
 
     private companion object {
         const val TAG = "HyperGesture"
         const val COLLAPSE_MS = 100L
+        const val TRAIL_LAUNCH_MS = 220L
+        const val TRAIL_LAUNCH_DP = 90f
+        const val TRAIL_FOLLOW_ALPHA = 0.35f
     }
 }

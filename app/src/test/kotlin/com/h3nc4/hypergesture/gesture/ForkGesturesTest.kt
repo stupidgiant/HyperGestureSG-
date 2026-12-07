@@ -148,4 +148,50 @@ class ForkGesturesTest {
         t.onDown(sample(540f, 2395f, 0L))
         assertEquals(TrackerAction.Armed(scheduleHoldMs = 350L), t.onMove(sample(540f, 2295f, 50L)))
     }
+
+    private fun pill() = GestureTracker(ScreenEdge.BOTTOM, GestureConfiguration(), density, handleCenterXPx = 540f)
+
+    @Test
+    fun `hold on the left half of the pill opens Recents straight away`() {
+        val t = pill()
+        t.onDown(sample(300f, 2395f, 0L))
+        assertEquals(TrackerAction.Armed(scheduleHoldMs = 100L), t.onMove(sample(300f, 2295f, 50L)))
+        assertEquals(TrackerAction.Fire(GestureAction.Recents, ScreenEdge.BOTTOM), t.onHoldElapsed())
+        assertEquals(TrackerAction.None, t.onUp(sample(300f, 2295f, 400L)))
+    }
+
+    @Test
+    fun `hold on the right half of the pill splits the screen`() {
+        val t = pill()
+        t.onDown(sample(800f, 2395f, 0L))
+        assertEquals(TrackerAction.Armed(scheduleHoldMs = 350L), t.onMove(sample(800f, 2295f, 50L)))
+        assertEquals(TrackerAction.HoldReached, t.onHoldElapsed())
+        assertEquals(TrackerAction.Fire(GestureAction.SplitScreen, ScreenEdge.BOTTOM), t.onUp(sample(800f, 2290f, 500L)))
+    }
+
+    @Test
+    fun `the trail shows for a vertical stroke, arms, and fires`() {
+        val trail = EdgeTrailState()
+        trail.follow(TrackerAction.None, -8f, 1f)
+        assertTrue(!trail.visible)
+        trail.follow(TrackerAction.None, -30f, 3f)
+        assertEquals(EdgeTrailState.Phase.FOLLOWING, trail.phase)
+        assertEquals(0.5f, trail.progress, 0.01f)
+        assertTrue(trail.upward)
+        trail.follow(TrackerAction.Armed(scheduleHoldMs = null, alongEdge = GestureAction.Screenshot), -50f, 3f)
+        assertEquals(EdgeTrailState.Phase.ARMED, trail.phase)
+        trail.follow(TrackerAction.None, -80f, 60f)
+        assertEquals(EdgeTrailState.Phase.ARMED, trail.phase)
+        trail.follow(TrackerAction.Fire(GestureAction.Screenshot, ScreenEdge.LEFT), -80f, 60f)
+        assertEquals(EdgeTrailState.Phase.FIRED, trail.phase)
+    }
+
+    @Test
+    fun `the trail never shows for a Back swipe`() {
+        val trail = EdgeTrailState()
+        trail.follow(TrackerAction.None, 14f, 20f)
+        assertTrue(!trail.visible)
+        trail.follow(TrackerAction.Armed(scheduleHoldMs = null), 14f, 70f)
+        assertTrue(!trail.visible)
+    }
 }

@@ -92,7 +92,16 @@ class GestureTracker(
         }
 
     private val holdMs: Long
-        get() = if (configuration.splitOnHoldEnabled) configuration.splitHoldMs else configuration.recentsHoldMs
+        get() = if (holdSplits()) configuration.splitHoldMs else configuration.recentsHoldMs
+
+    // stupidgiant fork: whether this swipe's hold leads to split screen rather than Recents.
+    private fun holdSplits(): Boolean {
+        if (!configuration.splitOnHoldEnabled) return false
+        if (!configuration.splitOnRightHalfOnly) return true
+        val center = handleCenterXPx ?: return true
+        val down = start ?: return true
+        return down.xPx >= center
+    }
 
     private val minimumDistancePx: Float
         get() = density * when (edge) {
@@ -214,7 +223,7 @@ class GestureTracker(
         val action = holdAction ?: return TrackerAction.None
         val state = arm
         if (tracked == null || state !is Arm.Holding) return TrackerAction.None
-        if (configuration.splitOnHoldEnabled) {
+        if (holdSplits()) {
             arm = Arm.HeldForSplit(state.anchor)
             return TrackerAction.HoldReached
         }

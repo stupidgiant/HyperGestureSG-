@@ -642,6 +642,7 @@ internal class EdgeTouchOverlay(
         // The belly moves first. A replay must never land under a visible window.
         private fun track(action: TrackerAction, sample: TouchSample, replayable: Boolean): Boolean {
             belly?.follow(action, samples.first?.yPx ?: sample.yPx, inwardPx(sample))
+            belly?.followTrail(action, samples.first?.yPx ?: sample.yPx, sample.yPx, inwardPx(sample))
             return handle(action, replayable)
         }
 

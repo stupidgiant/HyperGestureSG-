@@ -5,11 +5,12 @@ A personal fork of [h3nc4/HyperGesture](https://github.com/h3nc4/HyperGesture) w
 | Gesture | Does |
 | --- | --- |
 | Swipe up along the left or right edge (48 dp) | Screenshot |
-| Swipe up from the bottom, hold until the buzz, let go | Toggle split screen |
-| Swipe up from the bottom, hold until the buzz, keep pushing up | Recent apps |
+| Swipe up from the right half of the pill, hold until the buzz, let go | Toggle split screen |
+| Swipe up from the right half, hold until the buzz, keep pushing up | Recent apps |
+| Swipe up from the left half of the pill and hold | Recent apps, at once like upstream |
 | Swipe down along the left or right edge (48 dp) | Pop the app out into a floating window (experimental, needs usage access) |
 
-Everything else works as upstream. The APK is built by `.github/workflows/fork-apk.yaml` and published as the `sg-latest` release. It is signed with `fork-debug.keystore` (password `android`), a throwaway key committed on purpose so every build installs over the last one.
+Swipes along a side edge draw a trail that widens with an arrow once armed and shoots off when it fires. Everything else works as upstream. The APK is built by `.github/workflows/fork-apk.yaml` and published as the `sg-latest` release. It is signed with `fork-debug.keystore` (password `android`), a throwaway key committed on purpose so every build installs over the last one.
 
 ---
 
