@@ -277,6 +277,14 @@ internal class BackBellyOverlay(
 
         private val trailPaint = Paint(Paint.ANTI_ALIAS_FLAG)
 
+        private val trailArrowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.BLACK
+            style = Paint.Style.STROKE
+            strokeWidth = BackBelly.ARROW_STROKE_DP * density * 1.3f
+            strokeCap = Paint.Cap.ROUND
+            strokeJoin = Paint.Join.ROUND
+        }
+
         fun widenTrail() {
             widenAnimator?.cancel()
             widenAnimator = ValueAnimator.ofFloat(trailArmed, 1f).apply {
@@ -363,29 +371,38 @@ internal class BackBellyOverlay(
             canvas.drawPath(arrowPath, arrowPaint)
         }
 
-        // A capsule hugging the edge from where the finger landed to where it is now, in the
-        // belly's colours, with a chevron at the finger once the stroke is armed.
+        // A light capsule with a dark outline hugging the edge, from where the finger landed to
+        // where it is now, so it reads on dark and light screens alike. Once armed it reaches
+        // past the finger and carries a chevron there, where the thumb doesn't cover it.
         private fun drawTrail(canvas: Canvas) {
             val width = (EdgeTrail.THIN_DP + (EdgeTrail.ARMED_DP - EdgeTrail.THIN_DP) * trailArmed) * density
             val inset = EdgeTrail.INSET_DP * density
-            val top = minOf(trailOriginY, trailFingerY) - width / 2
-            val bottom = maxOf(trailOriginY, trailFingerY) + width / 2
+            val direction = if (trailUpward) -1f else 1f
+            val ahead = EdgeTrail.ARROW_AHEAD_DP * density * trailArmed.coerceIn(0f, 1f)
+            val end = trailFingerY + direction * ahead
+            val top = minOf(trailOriginY, end) - width / 2
+            val bottom = maxOf(trailOriginY, end) + width / 2
             val near = fromEdge(inset)
             val far = fromEdge(inset + width)
             trailRect.set(minOf(near, far), top, maxOf(near, far), bottom)
-            trailPaint.color = Color.argb((BELLY_ALPHA * trailAlpha).toInt(), 0, 0, 0)
-            canvas.drawRoundRect(trailRect, width / 2, width / 2, trailPaint)
+            val radius = width / 2
+            trailPaint.style = Paint.Style.FILL
+            trailPaint.color = Color.argb((TRAIL_FILL_ALPHA * trailAlpha).toInt(), 255, 255, 255)
+            canvas.drawRoundRect(trailRect, radius, radius, trailPaint)
+            trailPaint.style = Paint.Style.STROKE
+            trailPaint.strokeWidth = EdgeTrail.OUTLINE_DP * density
+            trailPaint.color = Color.argb((TRAIL_OUTLINE_ALPHA * trailAlpha).toInt(), 0, 0, 0)
+            canvas.drawRoundRect(trailRect, radius, radius, trailPaint)
             if (trailArmed <= 0f) return
             val half = EdgeTrail.ARROW_DP * density / 2 * trailArmed.coerceAtMost(1.2f)
             val cx = trailRect.centerX()
-            val tipY = trailFingerY + if (trailUpward) -half / 2 else half / 2
-            val wingY = trailFingerY + if (trailUpward) half / 2 else -half / 2
+            val arrowY = end - direction * half
             arrowPath.rewind()
-            arrowPath.moveTo(cx - half, wingY)
-            arrowPath.lineTo(cx, tipY)
-            arrowPath.lineTo(cx + half, wingY)
-            arrowPaint.alpha = (ARROW_MAX_ALPHA * trailAlpha * trailArmed.coerceAtMost(1f)).toInt()
-            canvas.drawPath(arrowPath, arrowPaint)
+            arrowPath.moveTo(cx - half, arrowY - direction * half / 2)
+            arrowPath.lineTo(cx, arrowY + direction * half / 2)
+            arrowPath.lineTo(cx + half, arrowY - direction * half / 2)
+            trailArrowPaint.alpha = (ARROW_MAX_ALPHA * trailAlpha * trailArmed.coerceAtMost(1f)).toInt()
+            canvas.drawPath(arrowPath, trailArrowPaint)
         }
 
         private fun fromEdge(inset: Float): Float =
@@ -399,6 +416,8 @@ internal class BackBellyOverlay(
             const val ARROW_OUT_MS = 50L
             const val ARROW_EASING = 1.5f
             const val TRAIL_WIDEN_MS = 180L
+            const val TRAIL_FILL_ALPHA = 235
+            const val TRAIL_OUTLINE_ALPHA = 110
             const val TRAIL_OVERSHOOT = 2.5f
         }
     }
@@ -406,8 +425,8 @@ internal class BackBellyOverlay(
     private companion object {
         const val TAG = "HyperGesture"
         const val COLLAPSE_MS = 100L
-        const val TRAIL_LAUNCH_MS = 220L
+        const val TRAIL_LAUNCH_MS = 320L
         const val TRAIL_LAUNCH_DP = 90f
-        const val TRAIL_FOLLOW_ALPHA = 0.35f
+        const val TRAIL_FOLLOW_ALPHA = 0.55f
     }
 }

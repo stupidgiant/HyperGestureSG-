@@ -96,9 +96,14 @@ object EdgeTrail {
     /** Gap between the screen edge and the trail. */
     const val INSET_DP = 3f
 
-    const val THIN_DP = 5f
+    const val THIN_DP = 8f
 
-    const val ARMED_DP = 20f
+    const val ARMED_DP = 22f
 
-    const val ARROW_DP = 7f
+    const val ARROW_DP = 10f
+
+    /** How far past the finger the armed trail reaches, so the thumb doesn't hide the arrow. */
+    const val ARROW_AHEAD_DP = 44f
+
+    const val OUTLINE_DP = 1.2f
 }

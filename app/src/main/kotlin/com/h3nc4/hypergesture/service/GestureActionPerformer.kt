@@ -70,6 +70,12 @@ class GestureActionPerformer(private val service: AccessibilityService, scope: C
             // No retry: a repeated global action can double-navigate.
             lastFailure = "${action.id}: performGlobalAction returned false"
             Log.w(TAG, "performGlobalAction(${action.id}) returned false")
+            // stupidgiant fork: say so on screen, since a refused split or screenshot is otherwise silent.
+            if (action == GestureAction.SplitScreen || action == GestureAction.Screenshot) {
+                runCatching {
+                    Toast.makeText(service, "HyperOS refused ${action.id}", Toast.LENGTH_SHORT).show()
+                }
+            }
         }
         return performed
     }
