@@ -61,7 +61,7 @@ class SplitLauncher(private val service: AccessibilityService) {
         }
         Log.w(TAG, "SPLIT fell back to Recents (front=${recent.firstOrNull()} partner=$partner)")
         runCatching {
-            val why = if (recent.isEmpty()) {
+            val why = if (!PopOutLauncher.hasUsageAccess(service)) {
                 "Split needs usage access for HyperGesture SG"
             } else {
                 "No previous app to pair, pick one in Recents"
