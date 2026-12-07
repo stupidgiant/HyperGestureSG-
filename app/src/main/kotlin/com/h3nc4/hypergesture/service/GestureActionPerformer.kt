@@ -37,6 +37,8 @@ class GestureActionPerformer(private val service: AccessibilityService, scope: C
 
     private val popOut = PopOutLauncher(service)
 
+    private val split = SplitLauncher(service)
+
     private val assistantTag: String? by lazy {
         NavigationIntegrationFactory.create(service).assistantAttributionTag
     }
@@ -50,7 +52,7 @@ class GestureActionPerformer(private val service: AccessibilityService, scope: C
             GestureAction.Home -> AccessibilityService.GLOBAL_ACTION_HOME
             GestureAction.Recents -> AccessibilityService.GLOBAL_ACTION_RECENTS
             GestureAction.Screenshot -> AccessibilityService.GLOBAL_ACTION_TAKE_SCREENSHOT
-            GestureAction.SplitScreen -> AccessibilityService.GLOBAL_ACTION_TOGGLE_SPLIT_SCREEN
+            GestureAction.SplitScreen -> return split.split()
             GestureAction.PopOut -> return popOut.popOut()
             // Android exposes no global action for these, so they launch instead.
             GestureAction.PreviousApp -> return switcher.step(toPrevious = true, stream)
@@ -71,7 +73,7 @@ class GestureActionPerformer(private val service: AccessibilityService, scope: C
             lastFailure = "${action.id}: performGlobalAction returned false"
             Log.w(TAG, "performGlobalAction(${action.id}) returned false")
             // stupidgiant fork: say so on screen, since a refused split or screenshot is otherwise silent.
-            if (action == GestureAction.SplitScreen || action == GestureAction.Screenshot) {
+            if (action == GestureAction.Screenshot) {
                 runCatching {
                     Toast.makeText(service, "HyperOS refused ${action.id}", Toast.LENGTH_SHORT).show()
                 }

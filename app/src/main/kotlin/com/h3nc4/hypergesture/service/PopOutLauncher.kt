@@ -97,25 +97,7 @@ class PopOutLauncher(private val context: Context) {
         return options.toBundle()
     }
 
-    // The newest resumed activity that is neither a home app nor this one.
-    private fun frontPackage(): String? = runCatching {
-        val usage = context.getSystemService(Context.USAGE_STATS_SERVICE) as? UsageStatsManager
-            ?: return@runCatching null
-        val now = System.currentTimeMillis()
-        val events = usage.queryEvents(now - WINDOW_MS, now) ?: return@runCatching null
-        val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
-        val homePackages = context.packageManager
-            .queryIntentActivities(home, PackageManager.MATCH_DEFAULT_ONLY)
-            .map { it.activityInfo.packageName }
-            .toSet()
-        var newest: String? = null
-        val event = UsageEvents.Event()
-        while (events.hasNextEvent()) {
-            events.getNextEvent(event)
-            if (event.eventType == UsageEvents.Event.ACTIVITY_RESUMED) newest = event.packageName
-        }
-        newest?.takeIf { it != context.packageName && it !in homePackages }
-    }.getOrNull()
+    private fun frontPackage(): String? = recentPackages(context).firstOrNull()
 
     private fun fail(message: String): Boolean {
         lastFailure = message
@@ -125,6 +107,32 @@ class PopOutLauncher(private val context: Context) {
     }
 
     companion object {
+        /**
+         * Packages of the most recently resumed apps, newest first and without repeats, leaving
+         * out home apps and this one. Needs usage access.
+         */
+        fun recentPackages(context: Context): List<String> = runCatching {
+            val usage = context.getSystemService(Context.USAGE_STATS_SERVICE) as? UsageStatsManager
+                ?: return@runCatching emptyList()
+            val now = System.currentTimeMillis()
+            val events = usage.queryEvents(now - WINDOW_MS, now) ?: return@runCatching emptyList()
+            val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+            val skipped = context.packageManager
+                .queryIntentActivities(home, PackageManager.MATCH_DEFAULT_ONLY)
+                .map { it.activityInfo.packageName }
+                .toSet() + context.packageName
+            val resumed = mutableListOf<String>()
+            val event = UsageEvents.Event()
+            while (events.hasNextEvent()) {
+                events.getNextEvent(event)
+                if (event.eventType == UsageEvents.Event.ACTIVITY_RESUMED) resumed += event.packageName
+            }
+            // The app in front only counts when it is the very newest: home in front means none.
+            val newest = resumed.lastOrNull()
+            if (newest == null || newest in skipped) return@runCatching emptyList()
+            resumed.asReversed().distinct().filter { it !in skipped }
+        }.getOrDefault(emptyList())
+
         private const val TAG = "HyperGesture"
         private const val WINDOWING_MODE_FREEFORM = 5
         private const val WINDOW_MS = 30L * 60L * 1000L
