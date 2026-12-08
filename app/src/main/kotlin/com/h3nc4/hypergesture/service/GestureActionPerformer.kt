@@ -46,7 +46,20 @@ class GestureActionPerformer(private val service: AccessibilityService, scope: C
     /** Starts reading the app order for [stream] once it arms as a switch. */
     fun prepareAppSwitch(stream: Long) = switcher.prepare(stream)
 
+    // stupidgiant fork: the system-heavy actions (split, screenshot, floating window) can stack up
+    // when a scroll near the edge reads as several swipes in a row, and HyperOS's SystemUI can fall
+    // over under a burst of them. One every COOLDOWN_MS is plenty for a person.
+    private var lastHeavyAt = 0L
+
     fun perform(action: GestureAction, stream: Long): Boolean {
+        if (action == GestureAction.Screenshot || action == GestureAction.SplitScreen || action == GestureAction.PopOut) {
+            val now = android.os.SystemClock.uptimeMillis()
+            if (now - lastHeavyAt < HEAVY_COOLDOWN_MS) {
+                Log.w(TAG, "${action.id} skipped: another split/screenshot/pop-out ran ${now - lastHeavyAt} ms ago")
+                return false
+            }
+            lastHeavyAt = now
+        }
         val globalAction = when (action) {
             GestureAction.Back -> AccessibilityService.GLOBAL_ACTION_BACK
             GestureAction.Home -> AccessibilityService.GLOBAL_ACTION_HOME
@@ -95,6 +108,8 @@ class GestureActionPerformer(private val service: AccessibilityService, scope: C
     }
 
     companion object {
+        private const val HEAVY_COOLDOWN_MS = 1500L
+
         private const val TAG = "HyperGesture"
 
         @Volatile
