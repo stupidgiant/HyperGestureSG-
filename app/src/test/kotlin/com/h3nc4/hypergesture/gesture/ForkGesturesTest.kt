@@ -47,13 +47,21 @@ class ForkGesturesTest {
 
     @Test
     fun `a swipe down along the right edge pops the app out`() {
-        val t = tracker(ScreenEdge.RIGHT)
+        val t = GestureTracker(ScreenEdge.RIGHT, GestureConfiguration(popOutSwipeEnabled = true), density)
         t.onDown(sample(1075f, 900f, 0L))
         t.onMove(sample(1065f, 1100f, 80L))
         assertEquals(
             TrackerAction.Fire(GestureAction.PopOut, ScreenEdge.RIGHT),
             t.onUp(sample(1065f, 1100f, 100L)),
         )
+    }
+
+    @Test
+    fun `pop-out is off by default, so a swipe down along the edge goes to the app`() {
+        val t = tracker(ScreenEdge.RIGHT)
+        t.onDown(sample(1075f, 900f, 0L))
+        t.onMove(sample(1065f, 1100f, 80L))
+        assertTrue(t.onUp(sample(1065f, 1100f, 100L)) !is TrackerAction.Fire)
     }
 
     @Test

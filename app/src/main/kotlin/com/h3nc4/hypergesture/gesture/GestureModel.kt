@@ -104,8 +104,12 @@ data class GestureConfiguration(
     val circleToSearchHoldMs: Long = PlatformDefaults.LONG_PRESS_TIMEOUT_MS,
     /** stupidgiant fork: a swipe up along a side edge takes a screenshot. */
     val screenshotSwipeEnabled: Boolean = true,
-    /** stupidgiant fork: a swipe down along a side edge pops the app out into a floating window. */
-    val popOutSwipeEnabled: Boolean = true,
+    /**
+     * stupidgiant fork: a swipe down along a side edge pops the app out into a floating window.
+     * Off: it relaunches apps through a hidden HyperOS call, and it is the prime suspect for the
+     * phone falling over (Dec 2026), since scrolling near the edge can set it off.
+     */
+    val popOutSwipeEnabled: Boolean = false,
     /** How far a finger must travel along a side edge, longer than Back so a scroll near the edge is spared. */
     val sideVerticalSwipeDistanceDp: Float = 48f,
     /**
