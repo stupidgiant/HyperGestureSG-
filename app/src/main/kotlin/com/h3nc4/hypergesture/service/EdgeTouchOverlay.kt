@@ -525,7 +525,15 @@ internal class EdgeTouchOverlay(
                     samples.add(sample)
                     note("$edge DOWN at ${sample.xPx.toInt()},${sample.yPx.toInt()}")
                     stream = onStreamStart()
-                    track(tracker.onDown(sample), sample, replayable = false)
+                    if (isPalm(event)) {
+                        // stupidgiant fork: a flat palm or thumb root on the edge is a grip, not a swipe.
+                        note("$edge ABANDONED palm-sized touch ${event.touchMajor.toInt()}px")
+                        abandoned = true
+                        tracker.onDown(sample)
+                        tracker.onCancel()
+                    } else {
+                        track(tracker.onDown(sample), sample, replayable = false)
+                    }
                     true
                 }
                 MotionEvent.ACTION_MOVE -> {
@@ -576,6 +584,10 @@ internal class EdgeTouchOverlay(
                 }
             }
         }
+
+        // Touch size is reported in pixels; a fingertip is about 10 mm across, a palm well over twice that.
+        private fun isPalm(event: MotionEvent): Boolean =
+            event.touchMajor > PALM_TOUCH_MM * resources.displayMetrics.xdpi / MM_PER_INCH
 
         private fun note(message: String) {
             Log.d(TAG, message)
@@ -681,6 +693,8 @@ internal class EdgeTouchOverlay(
 
         private companion object {
             const val MAX_SAMPLES = 400
+            const val PALM_TOUCH_MM = 20f
+            const val MM_PER_INCH = 25.4f
         }
     }
 

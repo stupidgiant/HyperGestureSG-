@@ -52,6 +52,12 @@ class GestureActionPerformer(private val service: AccessibilityService, scope: C
     private var lastHeavyAt = 0L
 
     fun perform(action: GestureAction, stream: Long): Boolean {
+        // stupidgiant fork: holding the phone to the ear or in a hand during a call puts a palm on
+        // the edge strips, which read as swipes. Back and Home stay; everything else waits.
+        if (action !in CALL_SAFE_ACTIONS && InCall.active(service)) {
+            Log.w(TAG, "${action.id} skipped: a call is in progress")
+            return false
+        }
         if (action == GestureAction.Screenshot || action == GestureAction.SplitScreen || action == GestureAction.PopOut) {
             val now = android.os.SystemClock.uptimeMillis()
             if (now - lastHeavyAt < HEAVY_COOLDOWN_MS) {
@@ -109,6 +115,8 @@ class GestureActionPerformer(private val service: AccessibilityService, scope: C
 
     companion object {
         private const val HEAVY_COOLDOWN_MS = 1500L
+
+        private val CALL_SAFE_ACTIONS = setOf(GestureAction.Back, GestureAction.Home)
 
         private const val TAG = "HyperGesture"
 

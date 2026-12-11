@@ -36,6 +36,7 @@ import android.os.Looper
 import android.os.PowerManager
 import android.util.Log
 import android.view.Display
+import android.view.KeyEvent
 import android.view.ViewConfiguration
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
@@ -85,6 +86,9 @@ class HyperGestureAccessibilityService : AccessibilityService(), TouchReplayer {
 
     private lateinit var settings: GestureSettingsRepository
     private lateinit var performer: GestureActionPerformer
+
+    // stupidgiant fork: hold a volume key on the lock screen to open the camera.
+    private var volumeCamera: VolumeHoldCamera? = null
     private lateinit var windowManager: WindowManager
     private var overlay: EdgeTouchOverlay? = null
     private var keeperWatch: NavigationKeeperWatch? = null
@@ -184,6 +188,7 @@ class HyperGestureAccessibilityService : AccessibilityService(), TouchReplayer {
         val scope = connectionScope.open()
         settings = GestureSettingsRepository(applicationContext)
         performer = GestureActionPerformer(this, scope)
+        volumeCamera = VolumeHoldCamera(this, handler)
         windowManager = getSystemService(WindowManager::class.java)
         readDisplayState()
         overlay = EdgeTouchOverlay(
@@ -278,6 +283,10 @@ class HyperGestureAccessibilityService : AccessibilityService(), TouchReplayer {
 
     override fun onInterrupt() = Unit
 
+    // Never throws: a fault here must not eat the phone's hardware keys.
+    override fun onKeyEvent(event: KeyEvent): Boolean =
+        runCatching { volumeCamera?.onKeyEvent(event) ?: false }.getOrDefault(false)
+
     private fun keyguardLocked(): Boolean =
         getSystemService(KeyguardManager::class.java)?.isKeyguardLocked == true
 
@@ -371,6 +380,8 @@ class HyperGestureAccessibilityService : AccessibilityService(), TouchReplayer {
         }
         runCatching { unregisterReceiver(screenReceiver) }
         runCatching { getSystemService(DisplayManager::class.java).unregisterDisplayListener(wakeListener) }
+        volumeCamera?.cancel()
+        volumeCamera = null
         overlay?.remove()
         overlay = null
         keeperWatch?.stop()

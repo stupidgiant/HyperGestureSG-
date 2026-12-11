@@ -20,11 +20,15 @@
 <!--
   No event types, so the framework delivers no events and notificationTimeout would throttle nothing.
   canPerformGestures is for the dispatchGesture touch replay, and nothing reads window content.
+  stupidgiant fork: canRequestFilterKeyEvents is only for holding a volume key on the lock screen
+  to open the camera; VolumeHoldCamera looks at nothing else and lets every other key through.
   settingsActivity puts a settings link on HyperGesture's own Accessibility page.
 -->
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
     android:accessibilityFeedbackType="feedbackGeneric"
+    android:accessibilityFlags="flagRequestFilterKeyEvents"
     android:canPerformGestures="true"
+    android:canRequestFilterKeyEvents="true"
     android:canRetrieveWindowContent="false"
     android:description="@string/accessibility_service_description"
     android:settingsActivity="com.h3nc4.hypergesture.ui.MainActivity"
