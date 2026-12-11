@@ -327,7 +327,14 @@ class GestureTracker(
     // A swipe along the bottom edge rather than up from it. Only the bottom edge offers this:
     // on a side edge the sideways axis is the one that already means Back.
     private fun sidewaysAction(origin: TouchSample, sample: TouchSample): GestureAction? {
-        if (edge != ScreenEdge.BOTTOM || !configuration.appSwitchEnabled) return null
+        if (edge != ScreenEdge.BOTTOM) return null
+        // stupidgiant fork: with the three zones, a sideways stroke from the middle zone cycles
+        // apps whatever the upstream switch says, and the outer zones never do.
+        if (zonesWidthPx != null) {
+            if (zoneAction() != GestureAction.Home) return null
+        } else if (!configuration.appSwitchEnabled) {
+            return null
+        }
         val sideways = sample.xPx - origin.xPx
         if (abs(sideways) < minimumDistancePx) return null
         // Held to the same cone as every other gesture, measured the other way round.

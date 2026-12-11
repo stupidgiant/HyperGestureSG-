@@ -403,7 +403,8 @@ class HyperGestureAccessibilityService : AccessibilityService(), TouchReplayer {
     }
 
     private fun onAppSwitchArmed(stream: Long) {
-        if (configuration.appSwitchEnabled) performer.prepareAppSwitch(stream)
+        // stupidgiant fork: the middle bottom zone always cycles apps, so always prepare.
+        performer.prepareAppSwitch(stream)
     }
 
     /**
