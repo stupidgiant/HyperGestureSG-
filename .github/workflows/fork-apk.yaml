@@ -24,9 +24,38 @@ jobs:
       - name: Use the fork's signing key, so each build installs over the last
         run: cp fork-debug.keystore android.keystore
       - name: Build the APK in upstream's own build image
+        id: docker
+        continue-on-error: true
         env:
           KEYSTORE_PASSWORD: android
         run: ./scripts/build-apk.sh "1.0.${{ github.run_number }}"
+      # Docker Hub stopped serving upstream's dev image to anonymous pulls (Dec 2026), so the same
+      # release build runs straight on the runner when the image cannot be had.
+      - name: Fallback, set up Java
+        if: steps.docker.outcome == 'failure'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Fallback, set up Gradle
+        if: steps.docker.outcome == 'failure'
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.9.2"
+      - name: Fallback, install the Android SDK pieces
+        if: steps.docker.outcome == 'failure'
+        run: |
+          yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" "build-tools;37.0.0"
+      - name: Fallback, build the APK on the runner
+        if: steps.docker.outcome == 'failure'
+        env:
+          KEYSTORE_PASSWORD: android
+          KEYSTORE_ALIAS: hypergesture
+        run: |
+          ./scripts/version.sh "1.0.${{ github.run_number }}"
+          gradle --no-daemon --no-configuration-cache --dependency-verification=strict assembleRelease
+          cp "$(find app/build/outputs/apk/release -name '*.apk' | head -n 1)" hypergesture.apk
       - name: Rename it
         run: mv hypergesture.apk hypergesture-sg.apk
       - uses: actions/upload-artifact@v4
