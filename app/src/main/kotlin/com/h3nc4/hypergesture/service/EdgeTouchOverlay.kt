@@ -104,6 +104,9 @@ internal class EdgeTouchOverlay(
 
     private var keyboard: KeyboardWatch? = null
 
+    // stupidgiant fork: the three faint bars that mark the bottom zones.
+    private var zoneBars: ZoneBarsOverlay? = null
+
     private val keyboardRetry = Any()
 
     private var keyboardTopPx: Int? = null
@@ -118,6 +121,7 @@ internal class EdgeTouchOverlay(
             pill = ConfirmPillOverlay(context, windowManager, geometry).also { it.install() }
         }
         syncPill()
+        zoneBars = ZoneBarsOverlay(context, windowManager, geometry).also { it.install() }
 
         val edges = buildList {
             if (configuration.leftEdgeBackEnabled) add(ScreenEdge.LEFT)
@@ -157,6 +161,8 @@ internal class EdgeTouchOverlay(
         closeOthers()
         pill?.remove()
         pill = null
+        zoneBars?.remove()
+        zoneBars = null
         pillVisible = false
         // Detaching kills any in-flight stream and its UP. The new token also keeps a replay
         // still in flight from freeing the next install's strips mid-touch.
@@ -197,6 +203,7 @@ internal class EdgeTouchOverlay(
                 geometry.density,
                 // Display coordinates, like the rawX the tracker is fed.
                 handleCenterXPx = if (edge == ScreenEdge.BOTTOM) geometry.widthPx / 2f else null,
+                zonesWidthPx = if (edge == ScreenEdge.BOTTOM) geometry.widthPx.toFloat() else null,
             ),
             hapticsEnabled = configuration.hapticFeedbackEnabled,
             belly = bellies[edge],

@@ -39,6 +39,12 @@ class GestureTracker(
     private val density: Float,
     /** Display x of the handle's centre, where a long press counts, or null for the whole edge. */
     private val handleCenterXPx: Float? = null,
+    /**
+     * stupidgiant fork: the display width when the bottom edge is split into three zones, or null
+     * for upstream's single Home swipe. Up from the left third is Recents, the middle is Home
+     * and the right third is Back.
+     */
+    private val zonesWidthPx: Float? = null,
 ) {
 
     // What an armed gesture became, as one field. A boolean beside a nullable also described a
@@ -78,8 +84,23 @@ class GestureTracker(
     // and a slow swipe that pauses later cannot start one.
     private var longPressPending = false
 
-    private val shortAction: GestureAction =
-        if (edge == ScreenEdge.BOTTOM) GestureAction.Home else GestureAction.Back
+    private val shortAction: GestureAction
+        get() = when {
+            edge != ScreenEdge.BOTTOM -> GestureAction.Back
+            else -> zoneAction()
+        }
+
+    // stupidgiant fork: judged by where the finger went down, so a swipe that drifts sideways
+    // keeps the zone it began in.
+    private fun zoneAction(): GestureAction {
+        val width = zonesWidthPx ?: return GestureAction.Home
+        val x = (start ?: return GestureAction.Home).xPx
+        return when {
+            x < width / 3f -> GestureAction.Recents
+            x > width * 2f / 3f -> GestureAction.Back
+            else -> GestureAction.Home
+        }
+    }
 
     private val holdAction: GestureAction? =
         if (edge == ScreenEdge.BOTTOM) GestureAction.Recents else null

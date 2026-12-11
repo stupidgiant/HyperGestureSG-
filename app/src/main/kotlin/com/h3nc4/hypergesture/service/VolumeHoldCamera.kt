@@ -100,22 +100,31 @@ class VolumeHoldCamera(private val context: Context, private val handler: Handle
                 ?.vibrate(VibrationEffect.createPredefined(VibrationEffect.EFFECT_CLICK))
         }
         wake()
-        val actions = if (video) {
-            listOf(MediaStore.INTENT_ACTION_VIDEO_CAMERA)
+        // The extra is what SystemUI's own lock-screen shortcut sends; OEM cameras use it to
+        // decide they may sit above the keyguard.
+        val intents = if (video) {
+            listOf(launchIntent(MediaStore.INTENT_ACTION_VIDEO_CAMERA))
         } else {
-            listOf(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA_SECURE, MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA)
+            listOf(
+                launchIntent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA_SECURE),
+                launchIntent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA),
+            )
         }
-        for (action in actions) {
-            val started = runCatching {
-                context.startActivity(Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-            }.onFailure { Log.w(TAG, "VOLUME_HOLD_CAMERA $action threw", it) }.isSuccess
+        for (intent in intents) {
+            val started = runCatching { context.startActivity(intent) }
+                .onFailure { Log.w(TAG, "VOLUME_HOLD_CAMERA ${intent.action} threw", it) }
+                .isSuccess
             if (started) {
-                Log.i(TAG, "VOLUME_HOLD_CAMERA ${if (video) "video" else "photo"} via $action")
+                Log.i(TAG, "VOLUME_HOLD_CAMERA ${if (video) "video" else "photo"} via ${intent.action}")
                 return
             }
         }
         runCatching { Toast.makeText(context, "Camera didn't open", Toast.LENGTH_SHORT).show() }
     }
+
+    private fun launchIntent(action: String) = Intent(action)
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        .putExtra("com.android.systemui.camera_launch_source", "lockscreen_affordance")
 
     // The screen is usually off when the key is held; the camera activity needs it on to show.
     @Suppress("DEPRECATION")
