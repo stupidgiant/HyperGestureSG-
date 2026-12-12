@@ -46,11 +46,20 @@ internal fun stripFrame(
         }
         ScreenEdge.BOTTOM -> StripFrame(
             (geometry.widthPx * layout.bottomLengthPercent / 100).coerceAtLeast(1),
-            if (keyboardTopPx == null) thicknessPx + geometry.navBottomPx else geometry.navBottomPx.coerceAtLeast(1),
+            if (keyboardTopPx == null) {
+                thicknessPx + geometry.navBottomPx
+            } else {
+                // stupidgiant fork: upstream left only the navigation bar here, which with the buttons
+                // hidden is about nothing, so no bottom gesture worked until the keyboard was put away.
+                // A thin strip along the very edge keeps Home, Recents and Back below the keys.
+                maxOf(geometry.navBottomPx, (KEYBOARD_STRIP_DP * geometry.density).toInt()).coerceAtLeast(1)
+            },
             Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL,
         )
     }
 }
+
+private const val KEYBOARD_STRIP_DP = 16
 
 /** Where the keyboard starts, in display rows, or null while none is shown. */
 internal fun keyboardTop(visible: Boolean, bottomInsetPx: Int, heightPx: Int): Int? =

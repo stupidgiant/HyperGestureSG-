@@ -57,9 +57,9 @@ class StripFrameTest {
     }
 
     @Test
-    fun `a keyboard leaves the bottom strip only the navigation bar`() {
+    fun `a keyboard leaves the bottom strip the navigation bar or a thin edge, whichever is taller`() {
         assertEquals(StripFrame(972, 126, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL), frame(ScreenEdge.BOTTOM, 1500))
-        assertEquals(1, frame(ScreenEdge.BOTTOM, 1500, portrait.copy(navBottomPx = 0)).heightPx)
+        assertEquals(42, frame(ScreenEdge.BOTTOM, 1500, portrait.copy(navBottomPx = 0)).heightPx)
     }
 
     @Test
