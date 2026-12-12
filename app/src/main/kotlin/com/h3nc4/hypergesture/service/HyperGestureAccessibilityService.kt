@@ -188,7 +188,7 @@ class HyperGestureAccessibilityService : AccessibilityService(), TouchReplayer {
         val scope = connectionScope.open()
         settings = GestureSettingsRepository(applicationContext)
         performer = GestureActionPerformer(this, scope)
-        volumeCamera = VolumeHoldCamera(this, handler)
+        volumeCamera = VolumeHoldCamera(this, handler, onLaunched = { keyguardGate.forceArm() })
         windowManager = getSystemService(WindowManager::class.java)
         readDisplayState()
         overlay = EdgeTouchOverlay(

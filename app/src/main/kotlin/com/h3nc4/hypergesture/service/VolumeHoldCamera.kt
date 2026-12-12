@@ -39,7 +39,11 @@ import android.widget.Toast
  * step on release instead of on press. Every other key and every unlocked press passes through
  * untouched. Once in the camera, set its "Volume buttons function" to Shutter.
  */
-class VolumeHoldCamera(private val context: Context, private val handler: Handler) {
+class VolumeHoldCamera(
+    private val context: Context,
+    private val handler: Handler,
+    private val onLaunched: () -> Unit = {},
+) {
 
     private var pressedKey = 0
     private var fired = false
@@ -117,6 +121,7 @@ class VolumeHoldCamera(private val context: Context, private val handler: Handle
                 .isSuccess
             if (started) {
                 Log.i(TAG, "VOLUME_HOLD_CAMERA ${if (video) "video" else "photo"} via ${intent.action}")
+                runCatching(onLaunched)
                 return
             }
         }

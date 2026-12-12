@@ -56,6 +56,13 @@ internal class KeyguardGate(
         if (keyguardLocked()) watch() else set(true)
     }
 
+    // stupidgiant fork: an app shown above the lock screen, the camera opened by a held volume key,
+    // needs its gestures to get out again. Stays armed until the screen next goes off.
+    fun forceArm() {
+        stop()
+        set(true)
+    }
+
     fun userPresent() {
         stop()
         set(true)
