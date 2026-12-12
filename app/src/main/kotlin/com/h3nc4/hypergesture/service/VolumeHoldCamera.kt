@@ -100,15 +100,16 @@ class VolumeHoldCamera(private val context: Context, private val handler: Handle
                 ?.vibrate(VibrationEffect.createPredefined(VibrationEffect.EFFECT_CLICK))
         }
         wake()
-        // The extra is what SystemUI's own lock-screen shortcut sends; OEM cameras use it to
-        // decide they may sit above the keyguard.
-        val intents = if (video) {
-            listOf(launchIntent(MediaStore.INTENT_ACTION_VIDEO_CAMERA))
-        } else {
-            listOf(
-                launchIntent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA_SECURE),
-                launchIntent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA),
-            )
+        // Xiaomi's own lock screen starts its camera with these extras, which tell it to sit above
+        // the keyguard; the stock camera packages are tried first, then whatever answers.
+        val intents = buildList {
+            val action = if (video) {
+                MediaStore.INTENT_ACTION_VIDEO_CAMERA
+            } else {
+                MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA_SECURE
+            }
+            for (pkg in listOf("com.android.camera", null)) add(launchIntent(action, pkg))
+            if (!video) add(launchIntent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA, null))
         }
         for (intent in intents) {
             val started = runCatching { context.startActivity(intent) }
@@ -122,9 +123,12 @@ class VolumeHoldCamera(private val context: Context, private val handler: Handle
         runCatching { Toast.makeText(context, "Camera didn't open", Toast.LENGTH_SHORT).show() }
     }
 
-    private fun launchIntent(action: String) = Intent(action)
+    private fun launchIntent(action: String, pkg: String?) = Intent(action)
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         .putExtra("com.android.systemui.camera_launch_source", "lockscreen_affordance")
+        .putExtra("ShowCameraWhenLocked", true)
+        .putExtra("StartActivityWhenLocked", true)
+        .apply { if (pkg != null) setPackage(pkg) }
 
     // The screen is usually off when the key is held; the camera activity needs it on to show.
     @Suppress("DEPRECATION")
