@@ -89,9 +89,9 @@ object EdgeTrail {
     const val APPEAR_DP = 12f
 
     /** Matches [GestureConfiguration.sideVerticalSwipeDistanceDp]'s default. */
-    const val ARM_DP = 48f
+    const val ARM_DP = 120f
 
-    const val TOLERANCE = 0.5f
+    const val TOLERANCE = 0.35f
 
     /** Gap between the screen edge and the trail. */
     const val INSET_DP = 3f

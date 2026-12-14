@@ -398,6 +398,6 @@ class GestureTracker(
 
     private companion object {
         /** Sideways drift allowed per unit of travel along the edge, about 27 degrees. */
-        const val ALONG_EDGE_TOLERANCE = 0.5f
+        const val ALONG_EDGE_TOLERANCE = 0.35f
     }
 }

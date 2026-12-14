@@ -22,7 +22,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The stupidgiant fork's gestures, at the fork's defaults. 48dp = 132px, 40dp = 110px. */
+/** The stupidgiant fork's gestures, at the fork's defaults. 120dp = 330px, 40dp = 110px. */
 class ForkGesturesTest {
 
     private val density = 2.75f
@@ -35,13 +35,13 @@ class ForkGesturesTest {
     fun `a swipe up along the left edge takes a screenshot on release`() {
         val t = tracker(ScreenEdge.LEFT)
         t.onDown(sample(5f, 1500f, 0L))
-        val armed = t.onMove(sample(20f, 1350f, 80L))
+        val armed = t.onMove(sample(20f, 1100f, 80L))
         assertEquals(TrackerAction.Armed(scheduleHoldMs = null, alongEdge = GestureAction.Screenshot), armed)
         // Drifting inward afterwards does not turn it into Back.
-        assertEquals(TrackerAction.None, t.onMove(sample(200f, 1300f, 120L)))
+        assertEquals(TrackerAction.None, t.onMove(sample(200f, 1050f, 120L)))
         assertEquals(
             TrackerAction.Fire(GestureAction.Screenshot, ScreenEdge.LEFT),
-            t.onUp(sample(200f, 1300f, 150L)),
+            t.onUp(sample(200f, 1050f, 150L)),
         )
     }
 
@@ -49,10 +49,10 @@ class ForkGesturesTest {
     fun `a swipe down along the right edge pops the app out`() {
         val t = GestureTracker(ScreenEdge.RIGHT, GestureConfiguration(popOutSwipeEnabled = true), density)
         t.onDown(sample(1075f, 900f, 0L))
-        t.onMove(sample(1065f, 1100f, 80L))
+        t.onMove(sample(1065f, 1300f, 80L))
         assertEquals(
             TrackerAction.Fire(GestureAction.PopOut, ScreenEdge.RIGHT),
-            t.onUp(sample(1065f, 1100f, 100L)),
+            t.onUp(sample(1065f, 1300f, 100L)),
         )
     }
 
@@ -60,8 +60,8 @@ class ForkGesturesTest {
     fun `pop-out is off by default, so a swipe down along the edge goes to the app`() {
         val t = tracker(ScreenEdge.RIGHT)
         t.onDown(sample(1075f, 900f, 0L))
-        t.onMove(sample(1065f, 1100f, 80L))
-        assertTrue(t.onUp(sample(1065f, 1100f, 100L)) !is TrackerAction.Fire)
+        t.onMove(sample(1065f, 1300f, 80L))
+        assertTrue(t.onUp(sample(1065f, 1300f, 100L)) !is TrackerAction.Fire)
     }
 
     @Test
@@ -86,7 +86,7 @@ class ForkGesturesTest {
         t.onDown(sample(1075f, 1500f, 0L))
         assertEquals(
             TrackerAction.Fire(GestureAction.Screenshot, ScreenEdge.RIGHT),
-            t.onUp(sample(1070f, 1300f, 90L)),
+            t.onUp(sample(1070f, 1100f, 90L)),
         )
     }
 
@@ -182,15 +182,15 @@ class ForkGesturesTest {
         val trail = EdgeTrailState()
         trail.follow(TrackerAction.None, -8f, 1f)
         assertTrue(!trail.visible)
-        trail.follow(TrackerAction.None, -30f, 3f)
+        trail.follow(TrackerAction.None, -60f, 3f)
         assertEquals(EdgeTrailState.Phase.FOLLOWING, trail.phase)
         assertEquals(0.5f, trail.progress, 0.01f)
         assertTrue(trail.upward)
-        trail.follow(TrackerAction.Armed(scheduleHoldMs = null, alongEdge = GestureAction.Screenshot), -50f, 3f)
+        trail.follow(TrackerAction.Armed(scheduleHoldMs = null, alongEdge = GestureAction.Screenshot), -120f, 3f)
         assertEquals(EdgeTrailState.Phase.ARMED, trail.phase)
-        trail.follow(TrackerAction.None, -80f, 60f)
+        trail.follow(TrackerAction.None, -150f, 60f)
         assertEquals(EdgeTrailState.Phase.ARMED, trail.phase)
-        trail.follow(TrackerAction.Fire(GestureAction.Screenshot, ScreenEdge.LEFT), -80f, 60f)
+        trail.follow(TrackerAction.Fire(GestureAction.Screenshot, ScreenEdge.LEFT), -150f, 60f)
         assertEquals(EdgeTrailState.Phase.FIRED, trail.phase)
     }
 

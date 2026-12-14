@@ -110,8 +110,11 @@ data class GestureConfiguration(
      * phone falling over (Dec 2026), since scrolling near the edge can set it off.
      */
     val popOutSwipeEnabled: Boolean = false,
-    /** How far a finger must travel along a side edge, longer than Back so a scroll near the edge is spared. */
-    val sideVerticalSwipeDistanceDp: Float = 48f,
+    /**
+     * How far a finger must travel along a side edge, much longer than Back so a scroll or a grip
+     * near the edge is spared. stupidgiant fork: raised from 48 after too many stray screenshots.
+     */
+    val sideVerticalSwipeDistanceDp: Float = 120f,
     /**
      * stupidgiant fork: the bottom hold no longer opens Recents at once. Letting go after the hold
      * toggles split screen, and carrying on upward past [recentsAfterHoldDistanceDp] opens Recents.
