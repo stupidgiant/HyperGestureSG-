@@ -30,6 +30,10 @@ internal class OtherEdges(private val afterMs: Long = AFTER_MS) {
     var live = false
         private set
 
+    // stupidgiant fork: the two-edge screenshot needs the opposite side edge to take a finger
+    // at once, since both thumbs go down together and half a second is far too late.
+    var pairSides = false
+
     /** When [elapse] gives the other edges back, or null while nothing waits for it. */
     val dueMs: Long?
         get() = if (holder != null && !live) startedMs + afterMs else null
@@ -54,7 +58,14 @@ internal class OtherEdges(private val afterMs: Long = AFTER_MS) {
     }
 
     /** Whether [edge] takes a new touch, [held] being true while a stream keeps the strips. */
-    fun touchable(edge: ScreenEdge, held: Boolean): Boolean = !held || (live && edge != holder)
+    fun touchable(edge: ScreenEdge, held: Boolean): Boolean =
+        !held || (live && edge != holder) || pairs(edge)
+
+    /** Whether [edge] is the other side edge of a side edge holding a touch. */
+    fun pairs(edge: ScreenEdge): Boolean {
+        val held = holder ?: return false
+        return pairSides && held != ScreenEdge.BOTTOM && edge != ScreenEdge.BOTTOM && edge != held
+    }
 
     companion object {
         const val AFTER_MS = 500L

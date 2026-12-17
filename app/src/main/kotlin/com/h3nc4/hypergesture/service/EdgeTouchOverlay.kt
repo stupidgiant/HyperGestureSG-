@@ -107,6 +107,14 @@ internal class EdgeTouchOverlay(
     // stupidgiant fork: the three faint bars that mark the bottom zones.
     private var zoneBars: ZoneBarsOverlay? = null
 
+    // stupidgiant fork: the two-edge screenshot. The side finger that joined a stream already
+    // held by the opposite side edge, the fingers still down, and the halves swiped so far.
+    private var pairedEdge: ScreenEdge? = null
+
+    private val fingersDown = mutableSetOf<ScreenEdge>()
+
+    private val screenshotPair = ScreenshotPair()
+
     private val keyboardRetry = Any()
 
     private var keyboardTopPx: Int? = null
@@ -121,7 +129,11 @@ internal class EdgeTouchOverlay(
             pill = ConfirmPillOverlay(context, windowManager, geometry).also { it.install() }
         }
         syncPill()
-        zoneBars = ZoneBarsOverlay(context, windowManager, geometry).also { it.install() }
+        // stupidgiant fork: no bars in landscape, where the bottom edge is a thin sliver.
+        if (!geometry.landscape) {
+            zoneBars = ZoneBarsOverlay(context, windowManager, geometry).also { it.install() }
+        }
+        others.pairSides = configuration.screenshotSwipeEnabled
 
         val edges = buildList {
             if (configuration.leftEdgeBackEnabled) add(ScreenEdge.LEFT)
@@ -168,6 +180,7 @@ internal class EdgeTouchOverlay(
         // still in flight from freeing the next install's strips mid-touch.
         hold.reset()
         heldEdge = null
+        clearPair()
         journal.add("overlay removed")
     }
 
@@ -241,7 +254,10 @@ internal class EdgeTouchOverlay(
             WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
                 WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
-                WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+                WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
+                // stupidgiant fork: without it a second finger on the other edge is handed to this
+                // strip as a pointer, not to the strip under it.
+                WindowManager.LayoutParams.FLAG_SPLIT_TOUCH,
             PixelFormat.TRANSLUCENT,
         ).apply {
             gravity = frame.gravity
@@ -273,8 +289,18 @@ internal class EdgeTouchOverlay(
     }
 
     private fun onStreamStart(edge: ScreenEdge): Long {
-        bellies.values.forEach(BackBellyOverlay::hide)
         val now = SystemClock.uptimeMillis()
+        if (joinsPair(edge)) {
+            // The opposite thumb of a two-edge swipe: no new stream, it shares the first one.
+            pairedEdge = edge
+            fingersDown.add(edge)
+            journal.add("$edge joined the stream held by $heldEdge")
+            applyInteractivity()
+            return hold.join(now)
+        }
+        clearPair()
+        fingersDown.add(edge)
+        bellies.values.forEach(BackBellyOverlay::hide)
         confirmation.onDown(edge, now)
         syncPill()
         val stream = hold.start(now)
@@ -295,8 +321,22 @@ internal class EdgeTouchOverlay(
         scheduleStuckCheck()
     }
 
+    private fun joinsPair(edge: ScreenEdge): Boolean {
+        val holder = heldEdge ?: return false
+        return hold.held && !hold.replayStarted && pairedEdge == null &&
+            edge != holder && others.pairs(edge)
+    }
+
+    private fun clearPair() {
+        pairedEdge = null
+        fingersDown.clear()
+        screenshotPair.reset()
+    }
+
     /** False when the gesture is held back behind the pill instead. */
     private fun admit(action: GestureAction, edge: ScreenEdge): Boolean {
+        // The two-edge screenshot is deliberate enough not to need the landscape pill.
+        if (action == GestureAction.Screenshot && edge != ScreenEdge.BOTTOM) return true
         val verdict = confirmation.onFire(action, edge, SystemClock.uptimeMillis())
         syncPill()
         if (verdict is ConfirmVerdict.ShowPill) Log.i(TAG, "GESTURE_CONFIRM_SHOWN $edge ${action.id}")
@@ -304,11 +344,27 @@ internal class EdgeTouchOverlay(
     }
 
     private fun onFire(action: GestureAction, edge: ScreenEdge, stream: Long) {
+        if (action == GestureAction.Screenshot && edge != ScreenEdge.BOTTOM) {
+            // stupidgiant fork: one edge swiping up is not enough, it takes both.
+            if (!screenshotPair.offer(edge)) {
+                journal.add("screenshot half on $edge, waiting for the other edge")
+                return
+            }
+        } else if (edge == pairedEdge) {
+            // The second thumb only counts toward a screenshot, never a Back of its own.
+            journal.add("${action.id} from the second finger on $edge ignored")
+            return
+        }
         onGestureAction(action, edge, stream)
     }
 
     private fun onUnused(edge: ScreenEdge, stream: Long, samples: List<TouchSample>) {
         if (!hold.isCurrent(stream)) return
+        if (edge == pairedEdge) {
+            journal.add("the second finger on $edge is not replayed")
+            endStream(edge, stream)
+            return
+        }
         if (!hold.mayReplay(stream)) {
             journal.add("replay skipped, the strips were given back during this touch")
             endStream(edge, stream)
@@ -328,7 +384,13 @@ internal class EdgeTouchOverlay(
 
     private fun endStream(edge: ScreenEdge, stream: Long) {
         if (!hold.isCurrent(stream)) return
-        confirmation.onStreamEnd(edge, SystemClock.uptimeMillis())
+        fingersDown.remove(edge)
+        if (fingersDown.isNotEmpty()) {
+            // The other thumb of a two-edge swipe is still down: keep the strips held for it.
+            journal.add("$edge up, ${fingersDown.joinToString()} still down")
+            return
+        }
+        confirmation.onStreamEnd(heldEdge ?: edge, SystemClock.uptimeMillis())
         syncPill()
         releaseStream(stream, "stream ended")
     }
@@ -363,6 +425,7 @@ internal class EdgeTouchOverlay(
         }
         handler.removeCallbacks(stuckCheck)
         closeOthers()
+        clearPair()
         applyInteractivity()
         Log.d(TAG, "stream released ($reason), strips interactive again")
         journal.add("stream released ($reason)")
@@ -411,6 +474,7 @@ internal class EdgeTouchOverlay(
         StuckStreamLog.append(context, stuckReport())
         bellies.values.forEach(BackBellyOverlay::hide)
         heldEdge?.let { confirmation.onStreamEnd(it, now) }
+        clearPair()
         syncPill()
         applyInteractivity()
     }
@@ -434,7 +498,7 @@ internal class EdgeTouchOverlay(
     /** See the class comment for why this is alpha 0 as well as non-touchable. */
     private fun applyInteractivity() {
         strips.forEach { (edge, view) ->
-            val interactive = armed && others.touchable(edge, hold.held)
+            val interactive = armed && others.touchable(edge, hold.held) && edge != pairedEdge
             val params = view.layoutParams as? WindowManager.LayoutParams ?: return@forEach
             val flags = if (interactive) {
                 params.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE.inv()

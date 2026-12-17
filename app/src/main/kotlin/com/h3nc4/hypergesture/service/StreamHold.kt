@@ -56,6 +56,12 @@ internal class StreamHold(private val quietLimitMs: Long, private val replayLimi
 
     fun isCurrent(streamToken: Long): Boolean = streamToken == token
 
+    /** stupidgiant fork: a second finger rides in on the stream in progress and shares its token. */
+    fun join(nowMs: Long): Long {
+        lastActivityMs = nowMs
+        return token
+    }
+
     /**
      * A touch event of [streamToken]. True when it arrived after [expire] gave the strips back,
      * because the finger was only still, so the caller must hold them again.
