@@ -19,6 +19,7 @@
 package com.h3nc4.hypergesture.service
 
 import android.accessibilityservice.AccessibilityService
+import android.content.Intent
 import android.util.Log
 import android.widget.Toast
 import com.h3nc4.hypergesture.R
@@ -66,6 +67,7 @@ class GestureActionPerformer(private val service: AccessibilityService, scope: C
             }
             lastHeavyAt = now
         }
+        if (action == GestureAction.Recents && openLauncherRecents()) return true
         val globalAction = when (action) {
             GestureAction.Back -> AccessibilityService.GLOBAL_ACTION_BACK
             GestureAction.Home -> AccessibilityService.GLOBAL_ACTION_HOME
@@ -101,6 +103,15 @@ class GestureActionPerformer(private val service: AccessibilityService, scope: C
         return performed
     }
 
+    // stupidgiant fork: SG Launcher has a recent apps screen of its own. Without it (or on a version
+    // that lacks the screen) nothing matches the intent and the system's Recents opens as before.
+    private fun openLauncherRecents(): Boolean = runCatching {
+        service.startActivity(
+            Intent(SG_RECENTS).setPackage(SG_LAUNCHER)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION),
+        )
+    }.isSuccess
+
     // A missing default assistant is invisible from a gesture, so it is said on screen too.
     private fun circleToSearch(): Boolean {
         val problem = CircleToSearchLauncher.launch(service, assistantTag) ?: return true
@@ -114,6 +125,9 @@ class GestureActionPerformer(private val service: AccessibilityService, scope: C
     }
 
     companion object {
+        private const val SG_LAUNCHER = "app.stupidgiant.launcher"
+        private const val SG_RECENTS = "app.stupidgiant.launcher.RECENTS"
+
         private const val HEAVY_COOLDOWN_MS = 1500L
 
         private val CALL_SAFE_ACTIONS = setOf(GestureAction.Back, GestureAction.Home)
